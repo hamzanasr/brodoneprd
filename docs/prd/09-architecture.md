@@ -66,6 +66,8 @@ erDiagram
 | `delivery_zones` | النطاق الجغرافي | تابع لـ `branches` | الدائرة تُخزن بنصف قطر، والمضلع بشكل |
 | `zone_fee_tiers` | شرائح الرسوم | تابع لـ `delivery_zones` | دون تداخل أو فجوات |
 | `menu_categories`, `menu_items` | المنيو | تابعان لـ `merchants` | أرشفة بدل الحذف |
+| `menu_item_revisions` | تعديلات بانتظار الموافقة | تابع للصنف | تعديل معلق واحد لكل صنف |
+| `customer_menu_items` | عرض للمنتجات الموافق عليها | من `menu_items` | المصدر الوحيد لما يراه العميل |
 | `scheduled_prices` | سعر مجدول بتاريخ | تابع للصنف | يُطبق مرة واحدة |
 | `branch_item_overrides` | سعر وتوفر الفرع | يربط الفرع بالصنف | يتقدم على قيمة الصنف |
 | `modifier_groups`, `modifiers` | الخيارات | تابعان للصنف | مستوى تداخل واحد |
@@ -295,8 +297,40 @@ CREATE TABLE menu_items (
   is_hidden BOOLEAN NOT NULL DEFAULT false,
   available_from TIME,
   available_to TIME,
-  archived_at TIMESTAMPTZ
+  review_status TEXT NOT NULL DEFAULT 'DRAFT'
+    CHECK (review_status IN ('DRAFT','PENDING','APPROVED','REJECTED')),
+  submitted_at TIMESTAMPTZ,
+  reviewed_by UUID REFERENCES users(id),
+  reviewed_at TIMESTAMPTZ,
+  review_reason TEXT,
+  content_version INT NOT NULL DEFAULT 1,  -- reviewer must approve the latest one
+  archived_at TIMESTAMPTZ,
+  CHECK (review_status <> 'PENDING' OR submitted_at IS NOT NULL),
+  CHECK (review_status NOT IN ('APPROVED','REJECTED')
+         OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)),
+  CHECK (review_status <> 'REJECTED' OR review_reason IS NOT NULL)
 );
+CREATE INDEX menu_items_review_queue ON menu_items (submitted_at) WHERE review_status = 'PENDING';
+
+-- Name, description or image edits of an approved item; the live row keeps the old values.
+CREATE TABLE menu_item_revisions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  item_id UUID NOT NULL REFERENCES menu_items(id),
+  changes JSONB NOT NULL,
+  status TEXT NOT NULL DEFAULT 'PENDING'
+    CHECK (status IN ('PENDING','APPROVED','REJECTED','WITHDRAWN')),
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_by UUID REFERENCES users(id),
+  reviewed_at TIMESTAMPTZ,
+  reason TEXT,
+  CHECK (status <> 'REJECTED' OR reason IS NOT NULL)
+);
+CREATE UNIQUE INDEX one_pending_revision ON menu_item_revisions (item_id) WHERE status = 'PENDING';
+
+-- The only source for customer menus, search, offers, suggestions and order creation.
+CREATE VIEW customer_menu_items AS
+SELECT * FROM menu_items
+WHERE review_status = 'APPROVED' AND NOT is_hidden AND archived_at IS NULL;
 CREATE INDEX menu_items_search_gin ON menu_items USING GIN (name_search gin_trgm_ops);
 
 CREATE TABLE scheduled_prices (
@@ -815,6 +849,9 @@ LIMIT 1;
 | `POST /rider/tasks/{token}/locations` | مندوب | دفعة نقاط |
 | `POST /rider/tasks/{token}/call` | مندوب | رقم الاتصال مع التسجيل |
 | `POST /webhooks/payments/{provider}` | مزود الدفع | أحداث الدفع |
+| `POST /merchant/items/{id}/submit` | تاجر | إرسال المنتج للموافقة |
+| `GET /admin/item-reviews` | إدارة | قائمة المنتجات المعلقة |
+| `POST /admin/item-reviews/decision` | إدارة | موافقة أو رفض، فردي أو جماعي، مع `content_version` |
 | `POST /admin/merchants/{id}/decision` | إدارة | الاعتماد |
 | `GET /merchant/billing/current` | مطعم | الرسم المتراكم والمدة المتبقية |
 | `POST /merchant/billing/accept-plan` | مطعم | الموافقة على الاشتراك بعد 6 أشهر |
