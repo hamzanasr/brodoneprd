@@ -66,6 +66,7 @@ erDiagram
 | `delivery_zones` | النطاق الجغرافي | تابع لـ `branches` | الدائرة تُخزن بنصف قطر، والمضلع بشكل |
 | `zone_fee_tiers` | شرائح الرسوم | تابع لـ `delivery_zones` | دون تداخل أو فجوات |
 | `menu_categories`, `menu_items` | المنيو | تابعان لـ `merchants` | أرشفة بدل الحذف |
+| `scheduled_prices` | سعر مجدول بتاريخ | تابع للصنف | يُطبق مرة واحدة |
 | `branch_item_overrides` | سعر وتوفر الفرع | يربط الفرع بالصنف | يتقدم على قيمة الصنف |
 | `modifier_groups`, `modifiers` | الخيارات | تابعان للصنف | مستوى تداخل واحد |
 | `riders` | سجل المناديب | تابع لـ `merchants` | لا إسناد بمستند منتهٍ |
@@ -204,6 +205,8 @@ CREATE TABLE merchant_members (
   branch_id UUID REFERENCES branches(id),
   role TEXT NOT NULL CHECK (role IN ('OWNER','MANAGER','CASHIER')),
   pin_hash TEXT,
+  permissions_granted TEXT[] NOT NULL DEFAULT '{}',  -- on top of the role preset
+  permissions_revoked TEXT[] NOT NULL DEFAULT '{}',
   UNIQUE NULLS NOT DISTINCT (merchant_id, user_id, branch_id),
   CHECK (role = 'OWNER' OR branch_id IS NOT NULL)
 );
@@ -211,6 +214,7 @@ CREATE TABLE merchant_members (
 CREATE TABLE branch_hours (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   branch_id UUID NOT NULL REFERENCES branches(id),
+  service TEXT NOT NULL DEFAULT 'ALL' CHECK (service IN ('ALL','PICKUP','DELIVERY')),
   weekday SMALLINT NOT NULL CHECK (weekday BETWEEN 0 AND 6), -- 0 = Sunday
   opens TIME NOT NULL,
   closes TIME NOT NULL,          -- closes <= opens means next day
@@ -262,7 +266,10 @@ CREATE TABLE menu_categories (
   merchant_id UUID NOT NULL REFERENCES merchants(id),
   name_ar TEXT NOT NULL,
   name_en TEXT,
-  sort INT NOT NULL DEFAULT 0
+  sort INT NOT NULL DEFAULT 0,
+  is_hidden BOOLEAN NOT NULL DEFAULT false,
+  available_from TIME,
+  available_to TIME
 );
 
 CREATE TABLE menu_items (
@@ -281,11 +288,23 @@ CREATE TABLE menu_items (
   caffeine_mg INT CHECK (caffeine_mg >= 0),
   allergens TEXT[] NOT NULL DEFAULT '{}',
   allergens_confirmed BOOLEAN NOT NULL DEFAULT false,
+  prep_min INT CHECK (prep_min BETWEEN 1 AND 180),  -- NULL = branch default
+  sort INT NOT NULL DEFAULT 0,
+  is_hidden BOOLEAN NOT NULL DEFAULT false,
   available_from TIME,
   available_to TIME,
   archived_at TIMESTAMPTZ
 );
 CREATE INDEX menu_items_search_gin ON menu_items USING GIN (name_search gin_trgm_ops);
+
+CREATE TABLE scheduled_prices (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  item_id UUID NOT NULL REFERENCES menu_items(id),
+  branch_id UUID REFERENCES branches(id),   -- NULL = all branches
+  price_halalas INT NOT NULL CHECK (price_halalas BETWEEN 50 AND 500000),
+  effective_at TIMESTAMPTZ NOT NULL,
+  applied_at TIMESTAMPTZ
+);
 
 CREATE TABLE branch_item_overrides (
   branch_id UUID NOT NULL REFERENCES branches(id),
