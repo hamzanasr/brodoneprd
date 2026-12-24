@@ -12,7 +12,7 @@
 | تطبيق التاجر | Flutter، ‏Android (تابلت وجوال) و iOS | مشاركة المكونات، ووصول إلى الطابعة، ووضع Kiosk على التابلت |
 | تطبيق المندوب | Flutter، ‏Android و iOS، مع خدمة موقع أصلية لكل نظام | مشاركة المكونات وتتبع موثوق في الخلفية |
 | لوحة التاجر ولوحة الإدارة | Next.js و TypeScript، تطبيقان منفصلان ونطاقان منفصلان | عزل صلاحيات الإدارة |
-| رابط المندوب ومنيو QR | صفحات خفيفة بعرض من الخادم | سرعة الفتح على هاتف متوسط |
+| موقع المنيو ورابط المندوب | صفحات خفيفة بعرض من الخادم، ومخزنة مؤقتًا 60 ثانية كحد أقصى | سرعة الفتح على هاتف متوسط والفهرسة |
 | الخادم | NestJS و TypeScript، ‏REST و WebSocket | لغة مشتركة مع الويب |
 | قاعدة البيانات | PostgreSQL 16 مع PostGIS | معاملات مالية وحسابات جغرافية |
 | الذاكرة والطوابير | Redis مع BullMQ | مؤقتات المهل والبث اللحظي |
@@ -79,7 +79,9 @@ erDiagram
 | `transactions` | كل حركة مالية | لطلب **أو** لفاتورة | لا تجمع الاثنين |
 | `ledger_entries` | القيود المزدوجة | تابعة للعملية | المدين يساوي الدائن |
 | `ratings`, `complaints` | الجودة | تابعان للطلب | تقييم واحد للطلب |
-| `qr_scans` | قياس QR | تابع للفرع | معرف جهاز مُعمّى |
+| `merchant_price_overrides` | سعر خاص لمطعم | تابع لـ `merchants` | يتقدم على الباقة، ودون فترات متداخلة |
+| `merchant_slug_redirects` | الروابط السابقة | تابع لـ `merchants` | تحويل دائم |
+| `qr_scans` | قياس الباركود | تابع للتاجر، والفرع اختياري | معرف جهاز مُعمّى |
 | `item_offers`, `item_suggestions` | العروض والإضافات المقترحة | تابعان للصنف | عرض يموله المطعم |
 | `restaurant_suggestions`, `campaigns`, `user_vehicles` | النمو والاستلام من السيارة | تابعة للعميل أو الإدارة | الاقتراح يُحسب مرة لكل عميل |
 | `webhook_events` | منع التكرار | مستقل | معرف المزود فريد |
@@ -90,6 +92,7 @@ erDiagram
 ```sql
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TYPE order_status AS ENUM (
   'PENDING_PAYMENT','PAYMENT_FAILED','PENDING_ACCEPTANCE','SCHEDULED_CONFIRMED',
@@ -135,6 +138,7 @@ CREATE TABLE addresses (
 CREATE TABLE merchants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   legal_name TEXT NOT NULL,
+  slug TEXT UNIQUE CHECK (slug ~ '^[a-z0-9-]{3,60}$'),  -- /m/{slug}, set on approval
   name_ar TEXT NOT NULL,
   name_en TEXT,
   cr_number TEXT NOT NULL UNIQUE,
@@ -151,6 +155,11 @@ CREATE TABLE merchants (
   price_guarantee_revoked_until TIMESTAMPTZ,
   status merchant_status NOT NULL DEFAULT 'DRAFT',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE merchant_slug_redirects (
+  old_slug TEXT PRIMARY KEY,
+  merchant_id UUID NOT NULL REFERENCES merchants(id)
 );
 
 CREATE TABLE merchant_documents (
@@ -534,6 +543,18 @@ CREATE TABLE plans (
   is_active BOOLEAN NOT NULL DEFAULT true
 );
 
+CREATE TABLE merchant_price_overrides (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  price_halalas INT CHECK (price_halalas >= 0),          -- excl. VAT, NULL = plan default
+  order_fee_halalas INT CHECK (order_fee_halalas >= 0),  -- excl. VAT, NULL = plan default
+  valid DATERANGE NOT NULL,
+  reason TEXT NOT NULL,
+  created_by UUID NOT NULL REFERENCES users(id),
+  CHECK (num_nonnulls(price_halalas, order_fee_halalas) >= 1),
+  EXCLUDE USING GIST (merchant_id WITH =, valid WITH &&)
+);
+
 CREATE TABLE subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   merchant_id UUID NOT NULL REFERENCES merchants(id),
@@ -663,7 +684,9 @@ CREATE TABLE favorites (
 
 CREATE TABLE qr_scans (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  branch_id UUID NOT NULL REFERENCES branches(id),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  branch_id UUID REFERENCES branches(id),
+  opened_in TEXT NOT NULL CHECK (opened_in IN ('APP','WEB')),
   src TEXT NOT NULL CHECK (src IN ('bag','receipt','table','instagram','whatsapp','other')),
   device_hash TEXT,
   user_id UUID REFERENCES users(id),
@@ -744,6 +767,9 @@ LIMIT 1;
 | `POST /auth/otp/request` و`POST /auth/otp/verify` | الجميع | الدخول |
 | `GET /branches?lat&lng&mode&filters` | عميل | الاكتشاف |
 | `GET /search?q&lat&lng&type` | عميل | مطاعم ووجبات |
+| `GET /m/{merchant}?lat&lng` | عميل، التطبيق والموقع | التاجر وفروعه والفرع الأقرب |
+| `PUT /admin/pricing/defaults` | المالك | السعر الافتراضي ونطاق سريانه |
+| `PUT /admin/merchants/{id}/price-override` | المالك | سعر خاص لمطعم |
 | `GET /branches/{slug}/menu` | عميل | المنيو والتوفر |
 | `POST /quotes` | عميل | التحقق من السلة وحساب المبالغ والموعد |
 | `POST /orders` | عميل | إنشاء من `quote_id` صالح 5 دقائق |
