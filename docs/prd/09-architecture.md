@@ -9,8 +9,9 @@
 | الطبقة | الاختيار | السبب |
 |---|---|---|
 | تطبيق العميل | Flutter | قاعدة واحدة لـ iOS و Android ودعم RTL ناضج |
-| تطبيق التابلت | Flutter على Android | مشاركة المكونات، ووصول إلى الطابعة ووضع Kiosk |
-| بوابة المطعم والإدارة | Next.js و TypeScript | لوحات ويب |
+| تطبيق التاجر | Flutter، ‏Android (تابلت وجوال) و iOS | مشاركة المكونات، ووصول إلى الطابعة، ووضع Kiosk على التابلت |
+| تطبيق المندوب | Flutter، ‏Android و iOS، مع خدمة موقع أصلية لكل نظام | مشاركة المكونات وتتبع موثوق في الخلفية |
+| لوحة التاجر ولوحة الإدارة | Next.js و TypeScript، تطبيقان منفصلان ونطاقان منفصلان | عزل صلاحيات الإدارة |
 | رابط المندوب ومنيو QR | صفحات خفيفة بعرض من الخادم | سرعة الفتح على هاتف متوسط |
 | الخادم | NestJS و TypeScript، ‏REST و WebSocket | لغة مشتركة مع الويب |
 | قاعدة البيانات | PostgreSQL 16 مع PostGIS | معاملات مالية وحسابات جغرافية |
@@ -46,6 +47,8 @@ erDiagram
     ORDERS ||--o{ COMPLAINTS : disputed
     PLANS ||--o{ SUBSCRIPTIONS : defines
     SUBSCRIPTIONS ||--o{ INVOICES : bills
+    ORDERS ||--o| ORDER_FEE_CHARGES : incurs
+    INVOICES ||--o{ ORDER_FEE_CHARGES : groups
     INVOICES ||--o{ TRANSACTIONS : settled_by
 ```
 
@@ -69,12 +72,16 @@ erDiagram
 | `orders` | رأس الطلب | يتبع العميل والفرع | المبالغ والعنوان لقطة ثابتة |
 | `order_items`, `order_item_modifiers` | تفاصيل الطلب | تابعان للطلب | نسخ الاسم والسعر وقت الطلب |
 | `order_status_history` | سجل الانتقالات | تابع للطلب | إضافة فقط |
+| `rider_devices` | جهاز المندوب وتوفره | يرتبط برقم الجوال لأن المندوب قد يعمل مع أكثر من مطعم | جهاز نشط واحد |
 | `delivery_assignments`, `rider_locations` | الإسناد والتتبع | تابعان للطلب والمندوب | إسناد نشط واحد للطلب |
 | `plans`, `subscriptions`, `invoices` | الاشتراك | تابعان للمطعم | اشتراك غير ملغى واحد للمطعم |
+| `order_fee_charges` | رسم الريال لكل طلب مكتمل | يربط الطلب بالاشتراك والفاتورة | رسم واحد للطلب، ويُعكس عند الاسترداد الكامل |
 | `transactions` | كل حركة مالية | لطلب **أو** لفاتورة | لا تجمع الاثنين |
 | `ledger_entries` | القيود المزدوجة | تابعة للعملية | المدين يساوي الدائن |
 | `ratings`, `complaints` | الجودة | تابعان للطلب | تقييم واحد للطلب |
 | `qr_scans` | قياس QR | تابع للفرع | معرف جهاز مُعمّى |
+| `item_offers`, `item_suggestions` | العروض والإضافات المقترحة | تابعان للصنف | عرض يموله المطعم |
+| `restaurant_suggestions`, `campaigns`, `user_vehicles` | النمو والاستلام من السيارة | تابعة للعميل أو الإدارة | الاقتراح يُحسب مرة لكل عميل |
 | `webhook_events` | منع التكرار | مستقل | معرف المزود فريد |
 | `audit_log`, `settings` | التدقيق والإعدادات | مستقلان | السجل إضافة فقط |
 
@@ -95,7 +102,7 @@ CREATE TYPE merchant_status AS ENUM (
   'DRAFT','SUBMITTED','IN_REVIEW','CHANGES_REQUESTED','APPROVED','REJECTED',
   'LIVE','SUSPENDED','CLOSED');
 CREATE TYPE subscription_status AS ENUM (
-  'TRIALING','ACTIVE','PAST_DUE','SUSPENDED','CANCELLED');
+  'LAUNCH','ACTIVE','PAST_DUE','SUSPENDED','CANCELLED');
 
 CREATE TABLE users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -105,6 +112,7 @@ CREATE TABLE users (
   locale TEXT NOT NULL DEFAULT 'ar' CHECK (locale IN ('ar','en')),
   platform_role TEXT CHECK (platform_role IN ('SUPER_ADMIN','OPS','FINANCE','SUPPORT')),
   cod_blocked_until TIMESTAMPTZ,
+  signup_campaign_id UUID,
   marketing_consent_at TIMESTAMPTZ,
   terms_version TEXT,
   terms_accepted_at TIMESTAMPTZ,
@@ -335,6 +343,15 @@ CREATE TABLE riders (
   CHECK (employment <> 'CARRIER' OR (carrier_name IS NOT NULL AND carrier_license IS NOT NULL))
 );
 
+CREATE TABLE rider_devices (
+  phone TEXT PRIMARY KEY CHECK (phone ~ '^\+9665[0-9]{8}$'), -- one active device per rider
+  device_id TEXT NOT NULL,
+  platform TEXT NOT NULL CHECK (platform IN ('ANDROID','IOS')),
+  push_token TEXT,
+  is_available BOOLEAN NOT NULL DEFAULT false,
+  last_seen_at TIMESTAMPTZ
+);
+
 CREATE TABLE orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   short_code TEXT NOT NULL,               -- A47, unique per branch per business day
@@ -342,6 +359,9 @@ CREATE TABLE orders (
   branch_id UUID NOT NULL REFERENCES branches(id),
   fulfillment TEXT NOT NULL CHECK (fulfillment IN ('DELIVERY','PICKUP')),
   status order_status NOT NULL,
+  vehicle JSONB,                          -- curbside snapshot
+  customer_arrived_at TIMESTAMPTZ,
+  leave_at_door BOOLEAN NOT NULL DEFAULT false,
   payment_method TEXT NOT NULL CHECK (payment_method IN ('MADA','CARD','APPLE_PAY','STC_PAY','COD')),
   payment_status payment_status NOT NULL,
   scheduled_start TIMESTAMPTZ,
@@ -381,12 +401,68 @@ CREATE INDEX orders_user_ix ON orders (user_id, created_at DESC);
 CREATE INDEX orders_deadline_ix ON orders (accept_deadline)
   WHERE status = 'PENDING_ACCEPTANCE';
 
+CREATE TABLE item_offers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  branch_id UUID REFERENCES branches(id),       -- NULL = all branches
+  item_id UUID REFERENCES menu_items(id),
+  category_id UUID REFERENCES menu_categories(id),
+  percent INT CHECK (percent BETWEEN 5 AND 70),
+  amount_halalas INT CHECK (amount_halalas > 0),
+  starts_at TIMESTAMPTZ NOT NULL,
+  ends_at TIMESTAMPTZ NOT NULL,
+  daily_from TIME,
+  daily_to TIME,
+  stock INT CHECK (stock >= 0),
+  CHECK (num_nonnulls(item_id, category_id) = 1),
+  CHECK (num_nonnulls(percent, amount_halalas) = 1),
+  CHECK (ends_at > starts_at)
+);
+
+CREATE TABLE item_suggestions (
+  item_id UUID NOT NULL REFERENCES menu_items(id),
+  suggested_item_id UUID NOT NULL REFERENCES menu_items(id),
+  sort INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (item_id, suggested_item_id),
+  CHECK (item_id <> suggested_item_id)
+);
+
+CREATE TABLE restaurant_suggestions (
+  user_id UUID NOT NULL REFERENCES users(id),
+  name_normalized TEXT NOT NULL,
+  name TEXT NOT NULL,
+  district TEXT,
+  city TEXT NOT NULL,
+  notify BOOLEAN NOT NULL DEFAULT false,
+  merchant_id UUID REFERENCES merchants(id),    -- set once onboarded
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, city, name_normalized)  -- repeats count once
+);
+
+CREATE TABLE campaigns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  cost_halalas INT NOT NULL DEFAULT 0,
+  target_branch_id UUID REFERENCES branches(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE user_vehicles (
+  user_id UUID PRIMARY KEY REFERENCES users(id),
+  model TEXT NOT NULL,
+  color TEXT NOT NULL,
+  plate_last4 TEXT
+);
+
 CREATE TABLE order_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES orders(id),
   item_id UUID NOT NULL REFERENCES menu_items(id),
   name_ar TEXT NOT NULL,
-  unit_price_halalas INT NOT NULL CHECK (unit_price_halalas >= 0), -- incl. modifiers
+  unit_price_halalas INT NOT NULL CHECK (unit_price_halalas >= 0), -- incl. modifiers, after offer
+  list_price_halalas INT,                 -- before offer, NULL = no offer
   quantity INT NOT NULL CHECK (quantity BETWEEN 1 AND 50),
   line_total_halalas INT GENERATED ALWAYS AS (unit_price_halalas * quantity) STORED,
   note TEXT CHECK (char_length(note) <= 140),
@@ -421,13 +497,16 @@ CREATE TABLE delivery_assignments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES orders(id),
   rider_id UUID NOT NULL REFERENCES riders(id),
-  token_hash TEXT NOT NULL,               -- one link may cover up to 4 orders
+  channel TEXT NOT NULL DEFAULT 'APP' CHECK (channel IN ('APP','LINK','MANUAL')),
+  token_hash TEXT,                        -- LINK only; one link may cover up to 4 orders
+  opened_at TIMESTAMPTZ,
   device_id TEXT,
-  expires_at TIMESTAMPTZ NOT NULL,
+  expires_at TIMESTAMPTZ,
   revoked_at TIMESTAMPTZ,
   proof_photo_key TEXT,
   completed_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (channel <> 'LINK' OR (token_hash IS NOT NULL AND expires_at IS NOT NULL))
 );
 CREATE INDEX delivery_assignments_token_ix ON delivery_assignments (token_hash);
 CREATE UNIQUE INDEX one_active_assignment ON delivery_assignments (order_id)
@@ -448,9 +527,10 @@ CREATE TABLE plans (
   price_halalas INT NOT NULL CHECK (price_halalas >= 0),  -- excl. VAT
   extra_branch_halalas INT NOT NULL DEFAULT 0,
   interval_months INT NOT NULL CHECK (interval_months IN (1,12)),
-  trial_days INT NOT NULL DEFAULT 0,
-  order_threshold INT,
-  threshold_max_days INT,
+  order_fee_halalas INT NOT NULL DEFAULT 0 CHECK (order_fee_halalas >= 0), -- excl. VAT
+  order_fee_cap_halalas INT,              -- per month, NULL = no cap
+  duration_months INT,                    -- 6 for LAUNCH_6M, NULL = renews
+  order_threshold INT,                    -- optional, unused at launch
   is_active BOOLEAN NOT NULL DEFAULT true
 );
 
@@ -460,9 +540,10 @@ CREATE TABLE subscriptions (
   plan_id UUID NOT NULL REFERENCES plans(id),
   status subscription_status NOT NULL,
   price_halalas INT NOT NULL,             -- locked at signup
-  counted_orders INT NOT NULL DEFAULT 0,
-  trial_ends_at TIMESTAMPTZ,
-  threshold_reached_at TIMESTAMPTZ,
+  order_fee_halalas INT NOT NULL DEFAULT 0, -- locked at signup
+  launch_ends_at TIMESTAMPTZ,
+  next_plan_id UUID REFERENCES plans(id),
+  next_plan_accepted_at TIMESTAMPTZ,      -- explicit consent, no auto-convert
   current_period_start TIMESTAMPTZ,
   current_period_end TIMESTAMPTZ,
   past_due_since TIMESTAMPTZ,
@@ -480,6 +561,10 @@ CREATE TABLE invoices (
   original_invoice_id UUID REFERENCES invoices(id),
   number TEXT NOT NULL UNIQUE,
   icv BIGINT NOT NULL UNIQUE,             -- ZATCA invoice counter
+  kind TEXT NOT NULL CHECK (kind IN ('ORDER_FEES','SUBSCRIPTION')),
+  period_start DATE NOT NULL,
+  period_end DATE NOT NULL,
+  order_count INT,
   net_halalas INT NOT NULL,
   vat_halalas INT NOT NULL,
   total_halalas INT GENERATED ALWAYS AS (net_halalas + vat_halalas) STORED,
@@ -495,6 +580,18 @@ CREATE TABLE invoices (
   paid_at TIMESTAMPTZ,
   CHECK (type = 'TAX_INVOICE' OR original_invoice_id IS NOT NULL)
 );
+
+CREATE TABLE order_fee_charges (
+  order_id UUID PRIMARY KEY REFERENCES orders(id),  -- one fee per order
+  subscription_id UUID NOT NULL REFERENCES subscriptions(id),
+  amount_halalas INT NOT NULL CHECK (amount_halalas >= 0),
+  completed_at TIMESTAMPTZ NOT NULL,      -- decides the billing month, Asia/Riyadh
+  reversed_at TIMESTAMPTZ,
+  invoice_id UUID REFERENCES invoices(id),
+  credit_note_id UUID REFERENCES invoices(id)
+);
+CREATE INDEX order_fee_unbilled_ix ON order_fee_charges (subscription_id, completed_at)
+  WHERE invoice_id IS NULL AND reversed_at IS NULL;
 
 CREATE TABLE transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -603,6 +700,18 @@ CREATE TABLE audit_log (
 
 السلال المؤقتة ورموز OTP والجلسات تُخزن في Redis بمدد انتهاء، ولا تدخل قاعدة البيانات الأساسية.
 
+**إقفال الشهر:** استعلام رسوم الشهر السابق للاشتراك `$1`، حيث `$2` أول يوم من الشهر:
+
+```sql
+SELECT count(*) AS order_count,
+       coalesce(sum(amount_halalas), 0) AS net_halalas,
+       round(coalesce(sum(amount_halalas), 0) * 0.15)::int AS vat_halalas
+FROM order_fee_charges
+WHERE subscription_id = $1 AND invoice_id IS NULL AND reversed_at IS NULL
+  AND completed_at >= ($2::date::timestamp AT TIME ZONE 'Asia/Riyadh')
+  AND completed_at <  (($2::date + interval '1 month') AT TIME ZONE 'Asia/Riyadh');
+```
+
 ## 9.5 استعلام النطاق والرسوم
 
 المدخلات: `$1` الفرع، `$2` خط الطول، `$3` خط العرض. عدم وجود نتيجة يعني «استلام فقط».
@@ -651,12 +760,15 @@ LIMIT 1;
 | `PUT /merchant/branches/{id}/zones` | مطعم | النطاقات والشرائح |
 | `POST /merchant/branches/{id}/pause` و`POST /merchant/heartbeat` | مطعم | الإيقاف والنبض |
 | `GET /merchant/reports/sales` و`GET /merchant/settlements` | مطعم | التقارير |
-| `GET /rider/tasks/{token}` | مندوب | المهمة |
+| `GET /rider/tasks` و`PUT /rider/availability` | مندوب، التطبيق | مهامي وتوفري |
+| `GET /rider/tasks/{token}` | مندوب، التطبيق بمعرف المهمة والرابط بالرمز | المهمة |
 | `POST /rider/tasks/{token}/events` | مندوب | استلام، وصول، تسليم بالرمز، مشكلة |
 | `POST /rider/tasks/{token}/locations` | مندوب | دفعة نقاط |
 | `POST /rider/tasks/{token}/call` | مندوب | رقم الاتصال مع التسجيل |
 | `POST /webhooks/payments/{provider}` | مزود الدفع | أحداث الدفع |
 | `POST /admin/merchants/{id}/decision` | إدارة | الاعتماد |
+| `GET /merchant/billing/current` | مطعم | الرسم المتراكم والمدة المتبقية |
+| `POST /merchant/billing/accept-plan` | مطعم | الموافقة على الاشتراك بعد 6 أشهر |
 | `POST /admin/subscriptions/{id}/extend` | إدارة | التمديد |
 
 قنوات WebSocket: `branch:{id}:orders`، `order:{id}`، `branch:{id}:menu`. عند إعادة الاتصال يجلب العميل الحالة كاملة عبر REST، ولا يعتمد على الأحداث الفائتة.
@@ -701,7 +813,7 @@ LIMIT 1;
 |---|---|---|---|
 | خرائط وعناوين | Google Maps SDK و Places | Mapbox | الدبوس يعمل يدويًا، والمسافة تُحسب داخليًا في PostGIS |
 | ملاحة المندوب | رابط Google Maps | Apple Maps | عرض الإحداثيات والوصف |
-| الدفع والتقسيم | Tap، بعد اختبار 7.3 | Moyasar أو HyperPay | إخفاء الوسيلة وإتاحة COD |
+| الدفع والتقسيم | Moyasar، بعد اختبار 7.3 | Tap أو HyperPay | إخفاء الوسيلة وإتاحة COD |
 | SMS و OTP | مزود محلي مثل Unifonic | مزود ثانٍ جاهز | تحويل تلقائي بعد فشل 3 رسائل متتالية |
 | واتساب | WhatsApp Business API لرموز OTP | SMS | القناة الأخرى |
 | Push | FCM و APNs | لا بديل | SMS للأحداث الحرجة |
