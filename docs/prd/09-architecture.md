@@ -226,6 +226,7 @@ CREATE TABLE delivery_zones (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   branch_id UUID NOT NULL REFERENCES branches(id),
   name TEXT NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'AUTO_RINGS' CHECK (mode IN ('AUTO_RINGS','CUSTOM')),
   shape TEXT NOT NULL CHECK (shape IN ('CIRCLE','POLYGON')),
   radius_m INT CHECK (radius_m BETWEEN 500 AND 30000),
   polygon GEOGRAPHY(POLYGON,4326),
@@ -233,6 +234,7 @@ CREATE TABLE delivery_zones (
   free_delivery_over_halalas INT,
   priority INT NOT NULL DEFAULT 0,
   is_active BOOLEAN NOT NULL DEFAULT true,
+  CHECK (mode = 'CUSTOM' OR (shape = 'CIRCLE' AND radius_m % 1000 = 0)), -- 1 km rings in zone_fee_tiers
   CHECK ((shape = 'CIRCLE'  AND radius_m IS NOT NULL AND polygon IS NULL)
       OR (shape = 'POLYGON' AND polygon IS NOT NULL AND radius_m IS NULL))
 );
@@ -755,6 +757,8 @@ WHERE subscription_id = $1 AND invoice_id IS NULL AND reversed_at IS NULL
 ```
 
 ## 9.5 استعلام النطاق والرسوم
+
+الزونات التلقائية تُخزن دائرة واحدة وشريحة لكل كيلومتر، فيعمل الاستعلام نفسه للطريقتين.
 
 المدخلات: `$1` الفرع، `$2` خط الطول، `$3` خط العرض. عدم وجود نتيجة يعني «استلام فقط».
 
