@@ -76,7 +76,7 @@ td code{overflow-wrap:normal}
 @media(max-width:860px){
 #menu{display:block}.brand span{display:none}
 .shell{display:block}
-#nav{display:none;position:fixed;inset:var(--top) 0 0;z-index:4;max-height:none;padding:16px;background:var(--bg)}
+#nav{display:none;position:fixed;inset:var(--top) 0 0;z-index:4;align-self:stretch;max-height:none;padding:16px;background:var(--bg)}
 #nav.open{display:block}
 #nav a{padding-block:11px}
 }
