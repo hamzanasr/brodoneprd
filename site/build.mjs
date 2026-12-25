@@ -11,7 +11,7 @@ const modules = join(root, 'node_modules');
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plain = (s) => s.replace(/[`*]/g, '').trim();
-const REQ = /\b(?:CUS|MER|RID|ADM|PAY|ORD|NFR)-\d+\b/g;
+const REQ = /\b(?:CUS|MER|RID|ADM|PAY|ORD|NFR|MKT|INT|TRK|AI)-\d+\b/g;
 
 // "10.7 ..." becomes s-10-7, so links survive a reworded heading.
 const slug = (text) => {
@@ -42,7 +42,7 @@ const pages = readdirSync(src).filter((f) => f.endsWith('.md')).sort().map((file
 });
 
 // Where each requirement ID (CUS-14) and numbered section (10.7) is defined.
-const targets = new Map();
+const targets = new Map([['/prototype', '/prototype']]);
 for (const p of pages) {
   for (const t of p.tokens) {
     if (t.type !== 'heading') continue;
@@ -102,7 +102,7 @@ const render = (page) => {
   return { html: md.parser(page.tokens), mermaid };
 };
 
-const layout = ({ page, title, body, toc = '', mermaid = false }) => `<!doctype html>
+const head = (title, css = '') => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -112,10 +112,12 @@ const layout = ({ page, title, body, toc = '', mermaid = false }) => `<!doctype 
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts/400.css">
 <link rel="stylesheet" href="/assets/fonts/700.css">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css">${css}
 </head>
 <body>
-<a class="skip" href="#content">انتقل إلى المحتوى</a>
+`;
+
+const layout = ({ page, title, body, toc = '', mermaid = false }) => `${head(title)}<a class="skip" href="#content">انتقل إلى المحتوى</a>
 <header class="top">
 <button type="button" id="menu" aria-expanded="false" aria-controls="nav">الأقسام</button>
 <a class="brand" href="/">Brodone <span>وثيقة المتطلبات</span></a>
@@ -125,7 +127,7 @@ const layout = ({ page, title, body, toc = '', mermaid = false }) => `<!doctype 
 </div>
 </header>
 <div class="shell">
-<nav id="nav" aria-label="أقسام الوثيقة"><ol>
+<nav id="nav" aria-label="أقسام الوثيقة"><a class="try" href="/prototype">النموذج التفاعلي</a><ol>
 ${pages.map((p) => `<li><a href="${p.url}"${p === page ? ' aria-current="page"' : ''}><b>${p.num}</b><span>${esc(p.title)}</span></a></li>`).join('\n')}
 </ol></nav>
 <main id="content" tabindex="-1">
@@ -159,9 +161,19 @@ pages.forEach((page, i) => {
 });
 writeFileSync(join(out, 'assets/search.json'), JSON.stringify(index));
 writeFileSync(join(out, '404.html'), layout({ title: 'الصفحة غير موجودة', body: '<article><h1>الصفحة غير موجودة</h1><p>قد يكون الرابط قديمًا. ارجع إلى <a href="/">المقدمة</a> أو اختر قسمًا من القائمة.</p></article>' }));
+writeFileSync(join(out, 'prototype.html'), `${head('النموذج التفاعلي', '\n<link rel="stylesheet" href="/assets/prototype.css">')}<header class="top"><a class="brand" href="/">Brodone <span>النموذج التفاعلي</span></a><a class="back" href="/">الوثائق</a></header>
+<main class="proto">
+<h1>جرّب شاشات Brodone</h1>
+<p class="lead">اضغط وتنقّل كأنه المنتج. الطلب الذي تدفعه في تطبيق العميل يصل إلى تابلت الكاشير ولوحة التاجر. كل الأسماء والأرقام تجريبية، ولا يُحفظ شيء بعد تحديث الصفحة.</p>
+<div id="app"><noscript>يحتاج النموذج إلى تفعيل JavaScript.</noscript></div>
+</main>
+<script src="/assets/prototype.js" type="module"></script>
+</body>
+</html>
+`);
 writeFileSync(join(out, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n');
 
-for (const f of ['style.css', 'app.js', 'icon.svg']) cpSync(join(root, 'site', f), join(out, 'assets', f));
+for (const f of ['style.css', 'app.js', 'prototype.css', 'prototype.js', 'icon.svg']) cpSync(join(root, 'site', f), join(out, 'assets', f));
 cpSync(join(modules, 'mermaid/dist/mermaid.min.js'), join(out, 'assets/mermaid.min.js'));
 const font = join(modules, '@fontsource/ibm-plex-sans-arabic');
 for (const w of ['400', '700']) {

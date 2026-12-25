@@ -4,7 +4,7 @@
 
 ## 9.1 المعمارية المقترحة
 
-**القرار: Modular Monolith** في MVP، بوحدات منفصلة الحدود: `identity`, `merchants`, `catalog`, `zones`, `orders`, `payments`, `subscriptions`, `notifications`, `support`. السبب أن فريقًا صغيرًا وحجمًا متوقعًا بآلاف الطلبات يوميًا لا يبرران تكلفة الخدمات المصغرة. كل وحدة تملك جداولها ولا تقرأ غيرها إلا عبر واجهتها، ليسهل الفصل لاحقًا.
+**القرار: Modular Monolith** في MVP، بوحدات منفصلة الحدود: `identity`, `merchants`, `catalog`, `zones`, `orders`, `payments`, `subscriptions`, `notifications`, `support`. وتُضاف في 1.2: `growth`, `integrations`, `assistant`. السبب أن فريقًا صغيرًا وحجمًا متوقعًا بآلاف الطلبات يوميًا لا يبرران تكلفة الخدمات المصغرة. كل وحدة تملك جداولها ولا تقرأ غيرها إلا عبر واجهتها، ليسهل الفصل لاحقًا.
 
 | الطبقة | الاختيار | السبب |
 |---|---|---|
@@ -905,8 +905,296 @@ LIMIT 1;
 | Push | FCM و APNs | لا بديل | SMS للأحداث الحرجة |
 | Deferred Deep Link | AppsFlyer أو Branch | إعادة المسح | رسالة «امسح الرمز مجددًا» |
 | الفوترة الإلكترونية | مزود معتمد متوافق مع فاتورة | ربط مباشر في P2 | طابور إعادة محاولة |
+| القياس الإعلاني للتجار (1.2) | GA4 وMeta وTikTok وSnapchat من الخادم | لا بديل | طابور 24 ساعة، ولا أثر على الطلب |
+| النموذج اللغوي (1.2) | يُختار باختبار 15.11 | مزود ثانٍ خلف الواجهة نفسها | «المساعد غير متاح»، والتقارير تعمل |
 | الأعطال والمراقبة | Sentry و Prometheus و Grafana | خدمة سحابية مكافئة | لا أثر على الطلب |
 
 **قيد زمني مبكر:** تسجيل اسم مرسل SMS وقوالب الرسائل لدى هيئة الاتصالات عبر المزود قد يستغرق نحو أسبوعين، فيبدأ في الأسبوع الأول من المشروع. ويجب أن يكون نطاق الروابط ثابتًا داخل القوالب المسجلة.
+
+## 9.8 جداول النمو والربط والذكاء
+
+الجداول التالية تكمل 9.4. **تُنشأ في 1.0:** `consents`, `tracking_links`, `attribution_touches`, `analytics_events` وأعمدة المصدر في `orders`. والبقية مع إصدار ميزتها.
+
+| الجدول | الغرض | قاعدة مهمة |
+|---|---|---|
+| `consents` | سجل كل موافقة وسحب | إضافة فقط، وآخر سجل هو الساري |
+| `tracking_links` | الروابط القصيرة والمؤثرون | الرمز فريد داخل التاجر |
+| `attribution_touches` | لمسات المصدر | صالحة 7 أيام |
+| `analytics_events` | قاموس الأحداث `TRK-01` | مقسم شهريًا، و`analytics_event_keys` يمنع تكرار الحدث حتى لو اختلف وقته |
+| `coupons`, `coupon_redemptions` | كوبونات `MER-11` ودعوة صديق | استخدام واحد للطلب |
+| `merchant_customers` | ملف العميل لدى التاجر وشريحته | دون أي وسيلة تواصل |
+| `loyalty_programs`, `loyalty_cards`, `loyalty_ledger` | الأختام والنقاط | الرصيد مجموع القيود، ولا يُعدّل مباشرة |
+| `marketing_campaigns`, `campaign_recipients` | الحملات ونتائجها | العميل مرة واحدة في الحملة |
+| `merchant_integrations`, `integration_deliveries` | الربط وإرسال الأحداث | المفاتيح مشفرة |
+| `ad_spend_daily` | الإنفاق اليومي | سجل واحد لكل قناة ويوم |
+| `ai_interactions` | الأسئلة والتكلفة والتقييم | دون بيانات شخصية |
+
+```sql
+ALTER TABLE menu_items ADD COLUMN cost_halalas INT CHECK (cost_halalas >= 0); -- ex-VAT, owner only
+ALTER TABLE branches ADD COLUMN max_orders_per_slot INT CHECK (max_orders_per_slot > 0); -- NULL = unlimited
+
+CREATE TABLE consents (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  anonymous_id TEXT,
+  merchant_id UUID REFERENCES merchants(id),
+  purpose TEXT NOT NULL CHECK (purpose IN
+    ('ANALYTICS','ADS_MEASUREMENT','PLATFORM_MARKETING','MERCHANT_MARKETING','MERCHANT_CONTACT_SHARE')),
+  granted BOOLEAN NOT NULL,
+  text_version TEXT NOT NULL,
+  surface TEXT NOT NULL,                  -- where it was asked
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (user_id IS NOT NULL OR anonymous_id IS NOT NULL),
+  CHECK ((purpose LIKE 'MERCHANT%') = (merchant_id IS NOT NULL))
+);
+CREATE INDEX consents_latest_ix ON consents (user_id, merchant_id, purpose, id DESC);
+
+CREATE TABLE tracking_links (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  code TEXT NOT NULL CHECK (code ~ '^[a-z0-9]{6}$'),
+  placement TEXT NOT NULL,
+  campaign_name TEXT,
+  target JSONB NOT NULL DEFAULT '{}',     -- branch, item or offer
+  cost_halalas INT NOT NULL DEFAULT 0 CHECK (cost_halalas >= 0),
+  archived_at TIMESTAMPTZ,                -- archived links keep working
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (merchant_id, code)
+);
+
+CREATE TABLE coupons (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  code TEXT NOT NULL CHECK (code ~ '^[A-Z0-9]{3,20}$'),
+  percent INT CHECK (percent BETWEEN 1 AND 100),
+  amount_halalas INT CHECK (amount_halalas > 0),
+  max_discount_halalas INT CHECK (max_discount_halalas > 0),
+  min_order_halalas INT NOT NULL DEFAULT 0 CHECK (min_order_halalas >= 0),
+  audience TEXT NOT NULL DEFAULT 'ALL' CHECK (audience IN ('ALL','NEW','LAPSED_30D','SEGMENT','REFERRAL')),
+  max_uses INT CHECK (max_uses > 0),
+  max_uses_per_user INT NOT NULL DEFAULT 1 CHECK (max_uses_per_user > 0),
+  tracking_link_id UUID REFERENCES tracking_links(id),  -- influencer code
+  starts_at TIMESTAMPTZ NOT NULL,
+  ends_at TIMESTAMPTZ NOT NULL,
+  stopped_at TIMESTAMPTZ,
+  UNIQUE (merchant_id, code),
+  CHECK (num_nonnulls(percent, amount_halalas) = 1),
+  CHECK (ends_at > starts_at)
+);
+
+CREATE TABLE marketing_campaigns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'ONE_OFF' CHECK (kind IN ('ONE_OFF','AUTOMATION')),
+  trigger_key TEXT,                       -- WELCOME, ABANDONED_CART, WIN_BACK...
+  channel TEXT NOT NULL CHECK (channel IN ('PUSH','SMS','WHATSAPP','EMAIL')),
+  segment JSONB NOT NULL,
+  coupon_id UUID REFERENCES coupons(id),
+  content JSONB NOT NULL,
+  holdout_percent INT NOT NULL DEFAULT 10 CHECK (holdout_percent BETWEEN 0 AND 50),
+  status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (status IN
+    ('DRAFT','IN_REVIEW','REJECTED','SCHEDULED','SENDING','SENT','CANCELLED','STOPPED','ACTIVE','PAUSED')),
+  unit_price_halalas NUMERIC(10,2) NOT NULL DEFAULT 0,  -- ex-VAT, frozen on approval
+  scheduled_at TIMESTAMPTZ,
+  suggested_by_ai BOOLEAN NOT NULL DEFAULT false,
+  created_by UUID NOT NULL REFERENCES users(id),
+  approved_by UUID REFERENCES users(id),  -- a person, always
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((kind = 'AUTOMATION') = (trigger_key IS NOT NULL)),
+  CHECK (status NOT IN ('SCHEDULED','SENDING','SENT','ACTIVE') OR approved_by IS NOT NULL)
+);
+
+CREATE TABLE attribution_touches (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  anonymous_id TEXT NOT NULL,
+  user_id UUID REFERENCES users(id),
+  channel TEXT NOT NULL,
+  tracking_link_id UUID REFERENCES tracking_links(id),
+  campaign_id UUID REFERENCES marketing_campaigns(id),
+  utm JSONB NOT NULL DEFAULT '{}',
+  click_ids JSONB,                        -- stored only with ADS_MEASUREMENT consent
+  occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX touches_lookup_ix ON attribution_touches (merchant_id, user_id, occurred_at DESC);
+
+ALTER TABLE orders
+  ADD COLUMN gross_items_halalas INT CHECK (gross_items_halalas >= 0),  -- before any discount
+  ADD COLUMN offer_discount_halalas INT NOT NULL DEFAULT 0 CHECK (offer_discount_halalas >= 0),
+  ADD COLUMN coupon_discount_halalas INT NOT NULL DEFAULT 0 CHECK (coupon_discount_halalas >= 0),
+  ADD COLUMN reward_discount_halalas INT NOT NULL DEFAULT 0 CHECK (reward_discount_halalas >= 0),
+  ADD COLUMN coupon_id UUID REFERENCES coupons(id),
+  ADD COLUMN touch_id BIGINT REFERENCES attribution_touches(id),
+  ADD COLUMN attribution_channel TEXT NOT NULL DEFAULT 'unknown',       -- frozen at creation
+  ADD CONSTRAINT one_benefit_per_order
+    CHECK (coupon_discount_halalas = 0 OR reward_discount_halalas = 0),
+  ADD CONSTRAINT items_are_net_of_discounts
+    CHECK (gross_items_halalas IS NULL OR items_halalas = gross_items_halalas
+      - offer_discount_halalas - coupon_discount_halalas - reward_discount_halalas);
+
+CREATE TABLE coupon_redemptions (
+  order_id UUID PRIMARY KEY REFERENCES orders(id),
+  coupon_id UUID NOT NULL REFERENCES coupons(id),
+  user_id UUID NOT NULL REFERENCES users(id),
+  device_hash TEXT,
+  card_fingerprint TEXT,
+  released_at TIMESTAMPTZ,                -- set on full cancellation
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE analytics_events (
+  event_id TEXT NOT NULL,
+  occurred_at TIMESTAMPTZ NOT NULL,
+  name TEXT NOT NULL,
+  merchant_id UUID,
+  branch_id UUID,
+  order_id UUID,
+  user_id UUID,
+  anonymous_id TEXT NOT NULL,
+  touch_id BIGINT,
+  value_halalas INT,
+  properties JSONB NOT NULL DEFAULT '{}',
+  consent JSONB NOT NULL,
+  PRIMARY KEY (event_id, occurred_at)
+) PARTITION BY RANGE (occurred_at);
+-- A partitioned key cannot make event_id unique on its own. Insert here first, in the
+-- same transaction; a conflict means the event was already counted. Purged after 30 days.
+CREATE TABLE analytics_event_keys (
+  event_id TEXT PRIMARY KEY,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX events_merchant_ix ON analytics_events (merchant_id, name, occurred_at);
+
+CREATE TABLE merchant_customers (
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  user_id UUID NOT NULL REFERENCES users(id),
+  first_order_at TIMESTAMPTZ NOT NULL,
+  last_order_at TIMESTAMPTZ NOT NULL,
+  orders_count INT NOT NULL CHECK (orders_count > 0),
+  orders_90d INT NOT NULL DEFAULT 0,
+  spent_halalas BIGINT NOT NULL DEFAULT 0,
+  segment TEXT NOT NULL CHECK (segment IN ('NEW','LOYAL','ACTIVE','AT_RISK','LOST')),
+  note TEXT CHECK (char_length(note) <= 200),
+  computed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (merchant_id, user_id)
+);
+
+CREATE TABLE loyalty_programs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  type TEXT NOT NULL CHECK (type IN ('STAMPS','POINTS')),
+  min_order_halalas INT NOT NULL DEFAULT 0 CHECK (min_order_halalas >= 0),
+  stamps_required INT CHECK (stamps_required BETWEEN 3 AND 20),
+  rewards JSONB NOT NULL,
+  expiry_days INT NOT NULL DEFAULT 180 CHECK (expiry_days BETWEEN 90 AND 365),
+  starts_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  closing_at TIMESTAMPTZ,                 -- 30-day wind-down
+  CHECK ((type = 'STAMPS') = (stamps_required IS NOT NULL))
+);
+CREATE UNIQUE INDEX one_open_program ON loyalty_programs (merchant_id) WHERE closing_at IS NULL;
+
+CREATE TABLE loyalty_cards (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  program_id UUID NOT NULL REFERENCES loyalty_programs(id),
+  user_id UUID NOT NULL REFERENCES users(id),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (program_id, user_id)
+);
+
+CREATE TABLE loyalty_ledger (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  card_id UUID NOT NULL REFERENCES loyalty_cards(id),
+  order_id UUID REFERENCES orders(id),
+  kind TEXT NOT NULL CHECK (kind IN ('EARN','REDEEM','REVERSE','BONUS','EXPIRE')),
+  delta INT NOT NULL CHECK (delta <> 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (order_id, kind)                 -- an order earns, redeems or reverses once
+);
+
+CREATE TABLE campaign_recipients (
+  campaign_id UUID NOT NULL REFERENCES marketing_campaigns(id),
+  user_id UUID NOT NULL REFERENCES users(id),
+  run_key TEXT NOT NULL DEFAULT 'once',   -- automations may reach a customer again later
+  status TEXT NOT NULL CHECK (status IN
+    ('HOLDOUT','SKIPPED_CAP','SKIPPED_CONSENT','QUEUED','SENT','DELIVERED','OPENED','FAILED')),
+  provider_message_id TEXT,
+  billed_halalas NUMERIC(10,2) NOT NULL DEFAULT 0,
+  sent_at TIMESTAMPTZ,
+  PRIMARY KEY (campaign_id, user_id, run_key)
+);
+CREATE INDEX recipients_cap_ix ON campaign_recipients (user_id, sent_at DESC);
+
+CREATE TABLE merchant_integrations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  provider TEXT NOT NULL CHECK (provider IN
+    ('GA4','GOOGLE_ADS','META','TIKTOK','SNAPCHAT','X','GOOGLE_BUSINESS','WHATSAPP','FOODICS','WEBHOOK')),
+  status TEXT NOT NULL DEFAULT 'PENDING_TEST' CHECK (status IN
+    ('PENDING_TEST','ACTIVE','ERROR','TOKEN_EXPIRED','PAUSED','BLOCKED')),
+  public_config JSONB NOT NULL,           -- pixel or measurement id
+  secret_encrypted BYTEA,
+  secret_last4 TEXT CHECK (char_length(secret_last4) <= 4),
+  last_event_at TIMESTAMPTZ,
+  last_error TEXT,
+  connected_by UUID NOT NULL REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (merchant_id, provider)
+);
+
+CREATE TABLE integration_deliveries (
+  integration_id UUID NOT NULL REFERENCES merchant_integrations(id) ON DELETE CASCADE,
+  event_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('PENDING','SENT','FAILED','DROPPED')),
+  attempts SMALLINT NOT NULL DEFAULT 0,
+  response TEXT,
+  next_attempt_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (integration_id, event_id)  -- never sent twice
+);
+
+CREATE TABLE ad_spend_daily (
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  channel TEXT NOT NULL,
+  day DATE NOT NULL,
+  spend_halalas INT NOT NULL CHECK (spend_halalas >= 0),
+  origin TEXT NOT NULL CHECK (origin IN ('API','MANUAL','CSV')),
+  PRIMARY KEY (merchant_id, channel, day)
+);
+
+CREATE TABLE ai_interactions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID REFERENCES merchants(id),  -- NULL for platform tools
+  user_id UUID NOT NULL REFERENCES users(id),
+  tool TEXT NOT NULL,
+  question TEXT,
+  metrics_used JSONB NOT NULL DEFAULT '[]',   -- approved metric names, period, branches
+  answer TEXT,
+  feedback TEXT CHECK (feedback IN ('USEFUL','WRONG')),
+  cost_microhalalas BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+```
+
+**مسارات API المضافة** (تحت `/v1`):
+
+| الطريقة والمسار | المستخدم | الوظيفة |
+|---|---|---|
+| `POST /events` | التطبيقات والموقع | دفعة أحداث حتى 50، ويُهمل المكرر |
+| `PUT /consents` | عميل وزائر | موافقة أو سحب |
+| `GET /me/loyalty` و`GET /me/offers` | عميل | بطاقاتي وعروضي |
+| `GET /merchant/customers` و`GET /merchant/customers/{id}` | تاجر | دون وسيلة تواصل |
+| `PUT /merchant/loyalty` | تاجر | إنشاء البرنامج وتعديله |
+| `POST /merchant/campaigns/estimate` | تاجر | العدد والتكلفة قبل الإرسال |
+| `POST /merchant/campaigns` و`POST /merchant/campaigns/{id}/stop` | تاجر | إنشاء وإيقاف |
+| `GET /merchant/integrations` و`PUT /merchant/integrations/{provider}` | المالك | الربط |
+| `POST /merchant/integrations/{provider}/test` | المالك | حدث تجريبي |
+| `POST /merchant/links` | تاجر | رابط قصير وباركود |
+| `GET /merchant/reports/marketing` | تاجر | تقرير 14.7 |
+| `POST /merchant/assistant/ask` | تاجر | سؤال، والرد متدفق |
+| `POST /admin/campaign-reviews/decision` | إدارة | قرار المراجعة |
+
+كل مسارات التاجر تأخذ هوية المتجر من الجلسة، وليس من الطلب المرسل.
 
 </div>
