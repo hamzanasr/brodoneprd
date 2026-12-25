@@ -37,4 +37,6 @@
 
 الموقع يضم أيضًا نموذجًا تفاعليًا للشاشات على `/prototype`، وملفاته `site/prototype.js` و`site/prototype.css`.
 
+صور الشاشات في `docs/prd/images` مأخوذة من هذا النموذج. بعد تعديله تُحدَّث بالأمر `node site/shots.mjs` (الخطوات في أول الملف).
+
 </div>

@@ -5,10 +5,11 @@ const num = (n) => n.toLocaleString('en-US');
 const pct = (a, b) => `${Math.round((a / b - 1) * 1000) / 10}`;
 const sum = (list, f = (x) => x) => list.reduce((a, x) => a + f(x), 0);
 
-const SURFACES = { merchant: 'لوحة التاجر', customer: 'تطبيق العميل', tablet: 'تابلت الكاشير', admin: 'لوحة الإدارة' };
+const SURFACES = { customer: 'تطبيق العميل', tablet: 'تابلت الكاشير', merchant: 'لوحة التاجر', admin: 'لوحة الإدارة' };
+const WHO = { customer: 'يطلب ويدفع ويستلم', tablet: 'يقبل الطلب ويجهّزه', merchant: 'صاحب المطعم يدير كل شيء', admin: 'أنت وفريق Brodone' };
 const NAV = {
-  merchant: [['home', 'الرئيسية'], ['orders', 'الطلبات'], ['menu', 'المنيو'], ['customers', 'العملاء'], ['marketing', 'التسويق'], ['reviews', 'التقييمات والشكاوى'], ['reports', 'التقارير'], ['ai', 'المساعد الذكي'], ['apps', 'التطبيقات والربط'], ['finance', 'المالية'], ['settings', 'الإعدادات']],
-  admin: [['queue', 'قائمة العمل'], ['pulse', 'نبض المنصة'], ['merchants', 'التجار'], ['approvals', 'الموافقات'], ['money', 'المالية والأسعار'], ['integrations', 'إدارة الربط'], ['aiops', 'إدارة الذكاء'], ['flags', 'الميزات']],
+  merchant: [['', 'كل يوم'], ['home', 'الرئيسية'], ['orders', 'الطلبات'], ['menu', 'المنيو'], ['reviews', 'التقييمات والشكاوى'], ['', 'زيادة المبيعات'], ['customers', 'العملاء'], ['marketing', 'التسويق'], ['apps', 'التطبيقات والربط'], ['', 'فهم الأرقام'], ['reports', 'التقارير'], ['ai', 'المساعد الذكي'], ['', 'المتجر'], ['finance', 'المالية'], ['settings', 'الإعدادات']],
+  admin: [['', 'كل يوم'], ['queue', 'قائمة العمل'], ['approvals', 'الموافقات'], ['pulse', 'نبض المنصة'], ['', 'التجار والمال'], ['merchants', 'التجار'], ['money', 'المالية والأسعار'], ['', 'النظام'], ['integrations', 'إدارة الربط'], ['aiops', 'إدارة الذكاء'], ['flags', 'الميزات']],
   tablet: [['board', 'الطلبات'], ['stock', 'نافد ومتاح'], ['pause', 'إيقاف مؤقت'], ['shift', 'إغلاق الوردية']],
   customer: [['home', 'الرئيسية'], ['orders', 'طلباتي'], ['cards', 'بطاقاتي'], ['privacy', 'حسابي']],
 };
@@ -19,6 +20,12 @@ const DOC = {
   'admin/queue': ['18.2', '1.0'], 'admin/pulse': ['18.3', '1.0'], 'admin/merchants': ['18.4', '1.2'], 'admin/approvals': ['18.5', '1.0 و1.2'], 'admin/money': ['18.7', '1.0'], 'admin/integrations': ['18.9', '1.2'], 'admin/aiops': ['18.10', '1.2'], 'admin/flags': ['18.11', '1.0'],
   'tablet/board': ['16.12', '1.0'], 'tablet/stock': ['16.12', '1.0'], 'tablet/pause': ['16.12', '1.0'], 'tablet/shift': ['16.12', '1.0'],
   'customer/home': ['17.3', '1.0'], 'customer/store': ['17.4', '1.0'], 'customer/item': ['17.4', '1.0'], 'customer/cart': ['17.5', '1.0'], 'customer/pay': ['17.5', '1.0'], 'customer/track': ['17.6', '1.0'], 'customer/orders': ['17.6', '1.0'], 'customer/cards': ['17.7', '1.2'], 'customer/privacy': ['17.7', '1.0'],
+};
+const WHY = {
+  'merchant/home': 'هل كل شيء بخير؟ أرقام اليوم وما ينتظر قرارك.', 'merchant/orders': 'كل طلب في عموده، وزر واحد ينقله إلى الخطوة التالية.', 'merchant/menu': 'غيّر السعر أو أوقف صنفًا، ويرى العملاء التغيير فورًا.', 'merchant/customers': 'من يطلب دائمًا، ومن انقطع، وكم منهم يمكنك مراسلته.', 'merchant/marketing': 'أعد عملاءك بحملة أو بطاقة أختام، واعرف التكلفة قبل الإرسال.', 'merchant/reviews': 'رد على التقييمات وحل الشكاوى قبل انتهاء مهلتها.', 'merchant/reports': 'ماذا بعت، ومتى، ومن أين جاء العميل.', 'merchant/ai': 'اسأل عن مطعمك بكلامك، والجواب من أرقامك.', 'merchant/apps': 'اربط حساباتك الإعلانية لتعرف أي إعلان جلب طلبًا.', 'merchant/finance': 'كم سيصل إلى حسابك، ومتى، وما الذي خُصم.', 'merchant/settings': 'بيانات المتجر والفروع والموظفين والأجهزة.', 'merchant/more': 'بقية صفحات اللوحة.',
+  'admin/queue': 'ما ينتظر قرار فريقك، والأقرب مهلة أولًا.', 'admin/pulse': 'هل المنصة تعمل الآن؟', 'admin/merchants': 'أي مطعم يتراجع ويحتاج اتصالًا، ولماذا.', 'admin/approvals': 'لا يظهر منتج ولا حملة للعملاء قبل قرارك هنا.', 'admin/money': 'إيراد المنصة، والأسعار التي تحددها أنت.', 'admin/integrations': 'حالة ربط جوجل وميتا وسناب لكل التجار.', 'admin/aiops': 'كم تكلف أدوات الذكاء، وهل أجوبتها صحيحة.', 'admin/flags': 'شغّل ميزة لتجار محددين قبل تعميمها.',
+  'tablet/board': 'الكاشير يقبل الطلب ويجهّزه ويسلّمه.', 'tablet/stock': 'أوقف صنفًا انتهى، فيختفي من الطلب فورًا.', 'tablet/pause': 'أوقف استقبال الطلبات وقت الضغط.', 'tablet/shift': 'طابق النقد قبل إغلاق الوردية.',
+  'customer/home': 'يجد العميل طلبه السابق وبطاقته والمطاعم القريبة.', 'customer/store': 'منيو المطعم بأسعاره ووقت الجاهزية.', 'customer/item': 'يختار الحجم والإضافات، والسعر يتغير أمامه.', 'customer/cart': 'كل مبلغ واضح قبل الدفع.', 'customer/pay': 'الاستلام والوقت والدفع في شاشة واحدة.', 'customer/track': 'أين وصل طلبي؟', 'customer/orders': 'الطلب الجاري والطلبات السابقة.', 'customer/cards': 'كم بقي على المكافأة لدى كل مطعم.', 'customer/privacy': 'العميل يقرر من يراسله وما يُشارك.',
 };
 const DOC_PAGE = { 13: '13-growth', 14: '14-integrations', 16: '16-merchant-screens', 17: '17-customer-screens', 18: '18-admin-screens' };
 
@@ -73,7 +80,7 @@ const ASK = [
 const PLACES = ['نبذة إنستغرام', 'قصة إنستغرام', 'نبذة تيك توك', 'سناب', 'واتساب', 'خرائط جوجل', 'مؤثر', 'مطبوعات'];
 
 const S = {
-  surf: 'merchant', view: { merchant: 'home', customer: 'home', tablet: 'board', admin: 'queue' }, narrow: false,
+  surf: 'customer', view: { merchant: 'home', customer: 'home', tablet: 'board', admin: 'queue' }, narrow: false,
   menu: [
     { id: 1, name: 'وجبة شاورما عربي', desc: 'شاورما دجاج مع بطاطس وثوم ومخلل', price: 2800, cost: 950, qty: 400, cat: 'الوجبات', on: true, kcal: 780, sizes: [['عادي', 0], ['كبير', 500]], extras: [['جبن', 300], ['بطاطس إضافية', 400]] },
     { id: 2, name: 'برجر لحم', desc: 'لحم وجبن وصوص خاص', price: 3200, cost: 1400, qty: 100, cat: 'الوجبات', on: true, kcal: 640, extras: [['جبن إضافي', 300], ['مشروم', 400]] },
@@ -97,7 +104,7 @@ const S = {
   c: { cart: [], pick: null, benefit: true, mine: null, car: false, stamps: 7, ask: true, consent: null, priv: { ads: false, brodone: false, merchant: true } },
   paused: null, cash: 620,
   adm: { tab: 'products', prods: [['شاورما لحم', 'شاورما الأصيل', 'واضح'], ['بروستد حار', 'بيت البروستد', 'واضح'], ['كنافة بالجبن', 'حلويات الديرة', 'واضح'], ['برجر دجاج', 'برجر الحي', 'الصورة لا تطابق الاسم']].map((p, i) => ({ id: i, name: p[0], m: p[1], flag: p[2], pick: i < 3 })), done: 0, camp: null, taken: {}, m: null, provider: true, flags: { loyalty: 'شاورما الأصيل و4 تجار', delivery: 'متوقف' }, price: 12 },
-  toast: null,
+  toast: null, tour: null,
 };
 
 // ---------- small pieces ----------
@@ -111,7 +118,21 @@ const kpi = (label, value, note, kind = '') => `<div class="kpi"><span>${label}<
 const table = (head, rows, cls = '') => `<div class="tw" tabindex="0"><table class="${cls}"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const live = (key) => `<span data-live="${key}">${LIVE[key]()}</span>`;
 const head = (title, actions = '') => `<div class="ph"><h2>${title}</h2><div class="row">${actions}</div></div>`;
-const pic = (name) => `<span class="pic" aria-hidden="true">${esc(name.replace('وجبة ', '')[0])}</span>`;
+// Simple drawings stand in for the restaurant's own photos.
+const FOOD = {
+  wrap: '<g transform="rotate(32 32 32)"><rect x="21" y="9" width="22" height="46" rx="11" fill="#e9c78f"/><circle cx="27" cy="13" r="5" fill="#6d9c45"/><circle cx="37" cy="13" r="5" fill="#6d9c45"/><circle cx="32" cy="11" r="5.5" fill="#8f4f2c"/><circle cx="26" cy="17" r="3.5" fill="#d2492f"/><circle cx="38" cy="17" r="3.5" fill="#8f4f2c"/><path d="M21 21q11 7 22 0v8H21z" fill="#e9c78f"/><path d="M20 30l24-4v20a11 11 0 0 1-24 0z" fill="#fffaf2"/><path d="M20 37l24-4v5l-24 4z" fill="#8c1c17"/></g>',
+  burger: '<path d="M9 30c0-19 46-19 46 0z" fill="#d88f3f"/><g fill="#f9e3b8"><circle cx="22" cy="22" r="1.5"/><circle cx="31" cy="19" r="1.5"/><circle cx="41" cy="22" r="1.5"/><circle cx="35" cy="25" r="1.5"/></g><path d="M8 32h48q-4 6-8 2-4 5-8 0-4 5-8 0-4 5-8 0-4 5-8 0-5 4-8-2z" fill="#6d9c45"/><rect x="9" y="38" width="46" height="8" rx="4" fill="#6e3d25"/><path d="M12 38h40l-9 6-7-6z" fill="#f4bb3e"/><path d="M10 48h44v2a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7z" fill="#d88f3f"/>',
+  bowl: '<ellipse cx="32" cy="36" rx="27" ry="18" fill="#fffaf2" stroke="#d9cabb"/><ellipse cx="32" cy="35" rx="20" ry="12.5" fill="#e8cd98"/><path d="M18 35c2-9 26-9 27-1 0 7-19 8-19 1 0-5 12-5 12 0" fill="none" stroke="#c9a663" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="32" cy="35" rx="5" ry="3" fill="#c99c1e"/><g fill="#b4412a"><circle cx="22" cy="30" r="1.3"/><circle cx="42" cy="30" r="1.3"/><circle cx="40" cy="42" r="1.3"/></g><path d="M44 36l5-2-2 5zM22 42l-3-3 5-1z" fill="#5b8b39"/>',
+  salad: '<g fill="#6d9c45"><circle cx="17" cy="27" r="8"/><circle cx="31" cy="21" r="10"/><circle cx="46" cy="27" r="8"/></g><circle cx="24" cy="26" r="5" fill="#d2492f"/><circle cx="41" cy="23" r="5" fill="#d2492f"/><path d="M30 25l7-3 2 6-7 2z" fill="#e0b069"/><path d="M12 29l6-2 1 5-6 1z" fill="#e0b069"/><path d="M6 32h52c0 15-10 24-26 24S6 47 6 32z" fill="#b9653a"/><path d="M6 32h52l-1 6H7z" fill="#cf7a4b"/>',
+  chicken: '<g transform="rotate(38 32 32)"><rect x="29" y="38" width="6" height="16" fill="#f5ead9"/><circle cx="28.5" cy="55" r="4.5" fill="#f5ead9"/><circle cx="35.5" cy="55" r="4.5" fill="#f5ead9"/><path d="M32 6c12 0 17 10 15 20-2 9-8 15-15 15s-13-6-15-15C15 16 20 6 32 6z" fill="#c9772c"/><path d="M24 14c-4 4-4 10-2 15" fill="none" stroke="#e7a45c" stroke-width="3" stroke-linecap="round"/><g fill="#a65c1d"><circle cx="35" cy="18" r="1.6"/><circle cx="39" cy="26" r="1.6"/><circle cx="31" cy="31" r="1.6"/></g></g>',
+  fries: '<g fill="#f3c247"><rect x="17" y="13" width="6" height="26" rx="1"/><rect x="24" y="8" width="6" height="30" rx="1"/><rect x="31" y="11" width="6" height="28" rx="1"/><rect x="38" y="7" width="6" height="30" rx="1"/></g><g fill="#dda52c"><rect x="21" y="17" width="5" height="22" rx="1"/><rect x="35" y="16" width="5" height="22" rx="1"/></g><path d="M13 30q19 9 38 0l-5 27H18z" fill="#8c1c17"/>',
+  drink: '<path d="M37 4l5 2-6 12h-4z" fill="#8c1c17"/><path d="M17 19h30l-4 38H21z" fill="#e79a35"/><path d="M18 27h28l-1 9H19z" fill="#fffaf2"/><rect x="14" y="14" width="36" height="6" rx="3" fill="#fffaf2" stroke="#d9cabb"/>',
+  sweet: '<ellipse cx="32" cy="42" rx="27" ry="14" fill="#fffaf2" stroke="#d9cabb"/><path d="M12 32l20-10 20 10-20 11z" fill="#e58b2b"/><path d="M12 32v7l20 11v-7z" fill="#f6dfb4"/><path d="M52 32v7L32 50v-7z" fill="#ecca90"/><g fill="#6d9c45"><circle cx="32" cy="31" r="2"/><circle cx="26" cy="33" r="1.5"/><circle cx="38" cy="33" r="1.5"/><circle cx="32" cy="36" r="1.5"/></g>',
+};
+const KIND = [['شاورما', 'wrap'], ['برجر', 'burger'], ['حمص', 'bowl'], ['سلطة', 'salad'], ['بروستد', 'chicken'], ['كنافة', 'sweet'], ['بطاطس', 'fries'], ['عصير', 'drink']];
+const draw = (k) => `<svg viewBox="0 0 64 64" aria-hidden="true">${FOOD[k]}</svg>`;
+const kind = (name) => KIND.find(([w]) => name.includes(w))?.[1];
+const pic = (name) => `<span class="pic${kind(name) ? ' drawn' : ''}" aria-hidden="true">${kind(name) ? draw(kind(name)) : esc(name.replace('وجبة ', '')[0])}</span>`;
 const find = (id) => S.menu.find((m) => m.id === +id);
 const segOf = (id) => SEGMENTS.find((s) => s.id === id);
 const toast = (t) => { S.toast = t; };
@@ -195,26 +216,26 @@ const orderPanel = () => {
   const o = S.orders.find((x) => x.id === S.open);
   if (!o) return '';
   const back = S.refund[o.id];
-  return `<div class="veil" data-act="close"></div><aside class="panel" role="dialog" aria-label="تفاصيل الطلب ${o.id}"><header><h3><b class="code">${o.id}</b> ${ST[o.st]}</h3>${b('close', 'إغلاق', 'ghost')}</header>
+  return `<div class="veil" data-act="close"></div><section class="panel" role="dialog" aria-label="تفاصيل الطلب ${o.id}"><header><h3><b class="code">${o.id}</b> ${ST[o.st]}</h3>${b('close', 'إغلاق', 'ghost')}</header>
 ${o.car ? `<p class="box">عميل بالسيارة: ${o.car}</p>` : ''}
 <ul class="lines">${o.items.map((i) => `<li><b>${i.q}×</b><span>${esc(i.n)}${i.o ? `<small class="${i.x ? 'alert' : ''}">${esc(i.o)}</small>` : ''}</span></li>`).join('')}</ul>
 ${o.note ? `<p class="box warnbox">ملاحظة: ${esc(o.note)}</p>` : ''}
 <dl><dt>الإجمالي</dt><dd>${sar(o.total)} ريال</dd><dt>الدفع</dt><dd>${o.pay}</dd><dt>المصدر</dt><dd>${o.src}</dd>${back ? `<dt>مسترد</dt><dd>${sar(back)}</dd>` : ''}</dl>
 <div class="row">${NEXT[o.st] ? b('step', NEXT[o.st][1], 'main', o.id) : ''}${o.st === 'new' ? b('reject', 'رفض مع سبب', 'ghost', o.id) : ''}${o.st !== 'rejected' && !back && o.items.some((i) => i.n === 'حمص') ? b('refund', 'استرد حمصًا واحدًا', 'ghost', o.id) : ''}</div>
-${back ? '<p class="note">يعود المبلغ إلى بطاقة العميل. لا يمكن استرداد الصنف نفسه مرتين.</p>' : ''}</aside>`;
+${back ? '<p class="note">يعود المبلغ إلى بطاقة العميل. لا يمكن استرداد الصنف نفسه مرتين.</p>' : ''}</section>`;
 };
 
 const M = {
   home: () => {
     const t = sum(TODAY), l = sum(LAST.slice(0, TODAY.length));
     const live3 = ['new', 'prep', 'ready'].map((s) => S.orders.filter((o) => o.st === s).length);
-    return `${head('مساء الخير، أبو فهد', `<span class="note">الجمعة 21:00 · فرع العليا</span>`)}
-${card('يحتاج انتباهك', `<ul class="todo"><li><span>شكوى تنتهي مهلتها خلال ساعتين</span>${go('reviews', 'افتحها')}</li><li><span>«سلطة فتوش» نافد منذ الظهر</span>${go('menu', 'راجعه')}</li><li><span>انتهت صلاحية ربط Google Ads</span>${go('apps', 'أصلح')}</li></ul>`)}
-<form class="askbar" data-form="ask"><input id="askq" aria-label="اسأل مطعمك" placeholder="اسأل مطعمك: كم بعت اليوم؟" autocomplete="off"><button class="b main">اسأل</button></form>
-<div class="kpis">${kpi('المبيعات', sar(t * 100), `أعلى ${pct(t, l)}% من الجمعة الماضية حتى 21:00`, 'up')}${kpi('الطلبات', TODAY_ORDERS, `كانت ${LAST_ORDERS}`, 'up')}${kpi('متوسط الطلب', sar((t * 100) / TODAY_ORDERS), `كان ${sar((l * 100) / LAST_ORDERS)}`)}${kpi('التقييم', '4.6', 'من 212 تقييمًا')}</div>
-<div class="two">${card('المبيعات بالساعة', lineChart())}${card('من أين جاءت الطلبات', `<p class="note">آخر 7 أيام، ${num(sum(SOURCES, (s) => s[1]))} طلبًا</p>${bars(SOURCES, 'طلبًا')}`, go('reports', 'التقرير', 'ghost'))}</div>
-<div class="two">${card('الطلبات الآن', `<div class="kpis">${kpi('جديدة', live3[0], 'بانتظار القبول')}${kpi('تجهيز', live3[1], 'في المطبخ')}${kpi('جاهزة', live3[2], 'بانتظار العميل')}</div>`, go('orders', 'افتح', 'ghost'))}
-${card('اقتراح المساعد', '<p>الثلاثاء أقل من بقية الأيام بـ 35% منذ 8 أسابيع، ولديك 83 عميلًا نشطًا وافقوا على رسائلك.</p><p class="note">لا يُرسل شيء قبل موافقتك.</p>', `${b('suggest', 'راجع الحملة', 'main')}`)}</div>`;
+    return `${head('اليوم حتى 21:00', '<span class="note">الجمعة · فرع العليا</span>')}
+<div class="kpis">${kpi('المبيعات', sar(t * 100), `أعلى ${pct(t, l)}% من الجمعة الماضية`, 'up')}${kpi('الطلبات', TODAY_ORDERS, `كانت ${LAST_ORDERS}`, 'up')}${kpi('متوسط الطلب', sar((t * 100) / TODAY_ORDERS), `كان ${sar((l * 100) / LAST_ORDERS)}`)}${kpi('التقييم', '4.6', 'من 212 تقييمًا')}</div>
+<div class="two">${card('يحتاج انتباهك', `<ul class="todo"><li><span>شكوى تنتهي مهلتها خلال ساعتين</span>${go('reviews', 'افتحها')}</li><li><span>«سلطة فتوش» نافدة منذ الظهر</span>${go('menu', 'راجعها')}</li><li><span>توقف ربط Google Ads</span>${go('apps', 'أصلحه')}</li></ul>`)}
+${card('الطلبات الآن', `<ul class="todo">${[['جديدة، بانتظار القبول', live3[0]], ['في المطبخ', live3[1]], ['جاهزة للاستلام', live3[2]]].map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul>`, go('orders', 'افتح الطلبات'))}</div>
+<div class="two">${card('المبيعات بالساعة', lineChart())}${card('من أين جاءت الطلبات', `<p class="note">آخر 7 أيام، ${num(sum(SOURCES, (s) => s[1]))} طلبًا</p>${bars(SOURCES, 'طلبًا')}`)}</div>
+${card('المساعد الذكي', `<form class="askbar" data-form="ask"><input id="askq" aria-label="اسأل مطعمك" placeholder="اسأل: كم بعت اليوم؟" autocomplete="off"><button class="b main">اسأل</button></form>
+<p><b>اقتراح هذا الأسبوع:</b> الثلاثاء أقل من بقية الأيام بـ 35%، ولديك 83 عميلًا نشطًا وافقوا على رسائلك.</p><div class="row">${b('suggest', 'راجع الحملة المقترحة')}<span class="note">لا يُرسل شيء قبل موافقتك.</span></div>`)}`;
   },
   orders: () => `${head('الطلبات', b('demo', 'أضف طلبًا تجريبيًا', 'ghost'))}${board()}${orderPanel()}`,
   menu: () => {
@@ -358,7 +379,7 @@ ${o && !['done', 'rejected'].includes(o.st) ? `<button type="button" class="curr
 <div class="search">ابحث عن مطعم أو صنف</div>
 <h3>اطلب مجددًا</h3><button type="button" class="again" data-act="again">${pic('شاورما')}<span><b>شاورما الأصيل</b><small>وجبة شاورما عربي، حمص</small></span><em>${sar(4000)}</em></button>
 <h3>بطاقاتك</h3><button type="button" class="stampcard" data-go="cards"><b>شاورما الأصيل</b>${stamps()}</button>
-<h3>قريب منك</h3>${[['شاورما الأصيل', '4.6 (212) · 1.2 كم · جاهز خلال 20 دقيقة', true], ['برجر الحي', '4.4 (98) · 2.1 كم · جاهز خلال 25 دقيقة'], ['بيت البروستد', 'جديد · 3.4 كم · مغلق حتى 13:00']].map(([n, d, ok]) => `<button type="button" class="rest" ${ok ? 'data-go="store"' : 'data-act="say" data-arg="النموذج يعمل على شاورما الأصيل فقط"'}><span class="cover">${esc(n)}</span><b>${n}</b><small>${d}</small>${ok ? tag('good', 'سعر الفرع') : ''}</button>`).join('')}`;
+<h3>قريب منك</h3>${[['شاورما الأصيل', '4.6 (212) · 1.2 كم · جاهز خلال 20 دقيقة', true], ['برجر الحي', '4.4 (98) · 2.1 كم · جاهز خلال 25 دقيقة'], ['بيت البروستد', 'جديد · 3.4 كم · مغلق حتى 13:00']].map(([n, d, ok]) => `<button type="button" class="rest" ${ok ? 'data-go="store"' : 'data-act="say" data-arg="النموذج يعمل على شاورما الأصيل فقط"'}><span class="cover" aria-hidden="true">${[kind(n), kind(n) === 'wrap' ? 'bowl' : 'fries', 'drink'].map(draw).join('')}</span><b>${n}</b><small>${d}</small>${ok ? tag('good', 'سعر الفرع') : ''}</button>`).join('')}`;
   },
   store: () => `${phoneHead('شاورما الأصيل', 'home')}<p class="note">4.6 من 212 تقييمًا · العليا · جاهز خلال 20 دقيقة</p><div class="stampcard"><b>بطاقتك</b>${stamps()}</div>
 ${['الوجبات', 'المقبلات'].map((c) => `<h3>${c}</h3>${S.menu.filter((m) => m.cat === c && !m.pending).map((m) => `<button type="button" class="food" data-act="pick" data-arg="${m.id}" ${m.on ? '' : 'disabled'}><span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small><em>${m.on ? sar(m.price) : 'نفد اليوم'}</em></span>${pic(m.name)}</button>`).join('')}`).join('')}`,
@@ -386,7 +407,7 @@ ${S.c.cart.some((l) => l.n === 'حمص') || !find(3).on ? '' : `<button type="bu
     const t = cartTotal();
     return `${phoneHead('الدفع', 'cart')}<h3>الاستلام</h3><div class="opts"><button type="button" data-act="car" data-arg="0" aria-pressed="${!S.c.car}"><span>من داخل الفرع</span></button><button type="button" data-act="car" data-arg="1" aria-pressed="${S.c.car}"><span>من السيارة</span><span>كامري بيضاء · 4821</span></button></div>
 <h3>الوقت</h3><div class="opts"><button type="button" aria-pressed="true"><span>في أقرب وقت</span><span>20 دقيقة</span></button></div><h3>الدفع</h3><div class="opts"><button type="button" aria-pressed="true"><span>Apple Pay</span></button></div>
-<p class="note">نموذج تجريبي: لا يحدث أي دفع حقيقي.</p><div class="dock">${b('payit', `ادفع ${sar(t.total)} ريال`, 'main')}</div>`;
+<p class="note sim">نموذج تجريبي: لا يحدث أي دفع حقيقي.</p><div class="dock">${b('payit', `ادفع ${sar(t.total)} ريال`, 'main')}</div>`;
   },
   track: () => {
     const o = mine();
@@ -395,7 +416,7 @@ ${S.c.cart.some((l) => l.n === 'حمص') || !find(3).on ? '' : `<button type="bu
     const steps = ['new', 'prep', 'ready', 'done'];
     const at = steps.indexOf(o.st);
     return `${phoneHead(o.st === 'done' ? 'بالعافية' : `طلبك ${o.id}`, 'home')}<div class="code big">${o.id}</div><ol class="steps">${['بانتظار قبول المطعم', 'يُجهّز', 'جاهز للاستلام', 'استلمته'].map((s, i) => `<li class="${i <= at ? 'on' : ''}">${s}</li>`).join('')}</ol>
-${o.st === 'done' ? `<div class="stampcard"><b>${o.used ? 'استخدمت مكافأتك' : o.earned ? 'ختم جديد' : 'طلب مكتمل'}</b>${stamps()}</div>${S.c.ask ? `<div class="box"><p>هل ترغب بعروض شاورما الأصيل؟</p><div class="two">${b('consent', 'نعم', '', 'yes')}${b('consent', 'لا شكرًا', '', 'no')}</div></div>` : `<p class="note">${S.c.consent ? 'ستصلك عروض هذا المطعم. يمكنك إيقافها من حسابي.' : 'لن تصلك عروض هذا المطعم.'}</p>`}` : `<p class="box">انتقل إلى «تابلت الكاشير» في الأعلى لتقبل الطلب وتغيّر حالته، ثم عد هنا.</p>${b('step', `محاكاة: ${NEXT[o.st][1]}`, 'ghost', o.id)}`}`;
+${o.st === 'done' ? `<div class="stampcard"><b>${o.used ? 'استخدمت مكافأتك' : o.earned ? 'ختم جديد' : 'طلب مكتمل'}</b>${stamps()}</div>${S.c.ask ? `<div class="box"><p>هل ترغب بعروض شاورما الأصيل؟</p><div class="two">${b('consent', 'نعم', '', 'yes')}${b('consent', 'لا شكرًا', '', 'no')}</div></div>` : `<p class="note">${S.c.consent ? 'ستصلك عروض هذا المطعم. يمكنك إيقافها من حسابي.' : 'لن تصلك عروض هذا المطعم.'}</p>`}` : `<p class="box sim">انتقل إلى «تابلت الكاشير» في الأعلى لتقبل الطلب وتغيّر حالته، ثم عد هنا.</p>${b('step', `محاكاة: ${NEXT[o.st][1]}`, 'ghost sim', o.id)}`}`;
   },
   orders: () => (mine() ? C.track() : `${phoneHead('طلباتي')}<button type="button" class="again" data-act="again">${pic('شاورما')}<span><b>A12 · شاورما الأصيل</b><small>وجبة شاورما عربي، حمص</small></span><em>اطلب مجددًا</em></button>`),
   cards: () => `${phoneHead('بطاقاتي')}<div class="stampcard"><b>شاورما الأصيل</b>${stamps()}</div><p class="note">ختم لكل طلب بـ 30 ريالًا فأكثر. المكافأة صنف مجاني حتى 25 ريالًا. تنتهي الأختام بعد 180 يومًا من آخر طلب.</p><div class="stampcard"><b>برجر الحي</b><span class="stamps">${'<i class="on"></i>'.repeat(2)}${'<i></i>'.repeat(4)}</span><span>باقي 4 طلبات على برجر مجاني</span></div>`,
@@ -409,7 +430,7 @@ const T = {
     const fresh = S.orders.find((o) => o.st === 'new');
     const car = S.orders.find((o) => o.car && o.st === 'ready');
     return `${S.paused ? `<div class="box warnbox row"><b>الاستقبال متوقف ${S.paused} دقيقة</b>${b('resume', 'استأنف الآن', 'main')}</div>` : ''}${car ? `<div class="box row"><span><b class="code">${car.id}</b> ${esc(car.name)} وصل: ${car.car}</span>${b('step', 'سُلّم', 'main', car.id)}</div>` : ''}${head('الطلبات', `${tag('good', 'متصل')}${b('demo', 'أضف طلبًا تجريبيًا', 'ghost')}`)}${board()}
-${fresh && !S.open ? `<div class="veil"></div><aside class="newo" role="dialog" aria-label="طلب جديد ${fresh.id}"><h2>طلب جديد <b class="code">${fresh.id}</b></h2><p>${esc(fresh.name)} · ${fresh.src} · ${fresh.wait}</p><ul class="lines">${fresh.items.map((i) => `<li><b>${i.q}×</b><span>${esc(i.n)}${i.o ? `<small class="${i.x ? 'alert' : ''}">${esc(i.o)}</small>` : ''}</span></li>`).join('')}</ul>${fresh.note ? `<p class="box warnbox">ملاحظة: ${esc(fresh.note)}</p>` : ''}<div class="row">${b('step', 'قبول، جاهز خلال 20 دقيقة', 'main huge', fresh.id)}${b('reject', 'رفض', 'ghost', fresh.id)}</div></aside>` : orderPanel()}`;
+${fresh && !S.open ? `<div class="veil"></div><section class="newo" role="dialog" aria-label="طلب جديد ${fresh.id}"><h2>طلب جديد <b class="code">${fresh.id}</b></h2><p>${esc(fresh.name)} · ${fresh.src} · ${fresh.wait}</p><ul class="lines">${fresh.items.map((i) => `<li><b>${i.q}×</b><span>${esc(i.n)}${i.o ? `<small class="${i.x ? 'alert' : ''}">${esc(i.o)}</small>` : ''}</span></li>`).join('')}</ul>${fresh.note ? `<p class="box warnbox">ملاحظة: ${esc(fresh.note)}</p>` : ''}<div class="row">${b('step', 'قبول، جاهز خلال 20 دقيقة', 'main huge', fresh.id)}${b('reject', 'رفض', 'ghost', fresh.id)}</div></section>` : orderPanel()}`;
   },
   stock: () => `${head('نافد ومتاح')}<div class="list">${S.menu.map((i) => `<div class="item">${pic(i.name)}<b class="grow">${esc(i.name)}</b>${tag(i.on ? 'good' : 'bad', i.on ? 'متاح' : 'نافد')}${sw('avail', i.on, `توفر ${i.name}`, i.id)}</div>`).join('')}</div><p class="note">يتغير فورًا في تطبيق العميل ولوحة التاجر.</p>`,
   pause: () => `${head('إيقاف مؤقت')}${S.paused ? `<div class="box warnbox"><h3>متوقف ${S.paused} دقيقة</h3><p>لا يستطيع العملاء إرسال طلبات جديدة. الطلبات الحالية مستمرة.</p>${b('resume', 'استأنف الآن', 'main huge')}</div>` : `<p>الطلبات الحالية تستمر. اختر المدة:</p><div class="row">${['15', '30', '60'].map((m) => b('pause', `${m} دقيقة`, 'huge', m)).join('')}</div>`}`,
@@ -525,10 +546,35 @@ const ACT = {
 };
 const addLine = (n, o, price) => { const same = S.c.cart.find((l) => l.n === n && l.o === o); if (same) same.q += 1; else S.c.cart.push({ n, o, price, q: 1 }); };
 
+// ---------- guided tour: "next" also performs the step, so nobody gets stuck ----------
+const TOUR = [
+  ['customer/home', 'هذه شاشة العميل: طلبه السابق، وبطاقة الأختام، والمطاعم القريبة. في الخطوة التالية نطلب له شاورما وحمص.', () => { Object.assign(S.c, { cart: [], mine: null, pick: null }); S.paused = null; S.menu.forEach((m) => { if (m.id !== 4) m.on = true; }); }],
+  ['customer/cart', 'السلة تعرض كل مبلغ قبل الدفع. التالي يدفع الطلب، ولا يحدث دفع حقيقي.', () => ACT.again()],
+  ['customer/track', 'الطلب بانتظار قبول المطعم. لننتقل إلى الكاشير.', () => { S.orders.forEach((o) => { if (o.st === 'new') { o.st = 'prep'; o.wait = 'جاهز خلال 20 دقيقة'; } }); ACT.payit(); }],
+  ['tablet/board', 'الطلب نفسه وصل الآن إلى التابلت بصوت واضح. التالي يقبله ويسلّمه.', () => {}],
+  ['customer/track', 'استلم العميل طلبه، وحصل على ختم في بطاقته.', () => { const o = mine(); while (o && NEXT[o.st]) ACT.step(o.id); S.toast = null; }],
+  ['merchant/home', 'صاحب المطعم يفتح لوحته فيعرف مبيعات اليوم وما يحتاج قراره.', () => {}],
+  ['merchant/marketing', 'ويعيد العملاء المنقطعين بحملة، وتظهر تكلفتها قبل الإرسال.', () => { S.mtab = 'campaigns'; S.camp.sent = null; }],
+  ['merchant/ai', 'ويسأل عن مطعمه بكلامه. جرّب سؤالًا من الأسئلة الجاهزة.', () => { S.ai = 'ask'; }],
+  ['admin/queue', 'وأخيرًا أنت: ما ينتظر قرارك كمالك للمنصة، والأقرب مهلة أولًا.', () => {}],
+];
+const tourTo = (i) => {
+  const step = TOUR[i];
+  S.tour = step ? i : null;
+  if (!step) return;
+  const [surf, view] = step[0].split('/');
+  S.surf = surf; S.open = null;
+  step[2]();
+  S.view[surf] = view;
+  const hash = `#${step[0]}`;
+  if (location.hash !== hash) location.hash = hash;
+};
+Object.assign(ACT, { tour: (i) => tourTo(+i), endtour: () => { S.tour = null; } });
+
 // ---------- render ----------
 const app = document.querySelector('#app');
 const VIEWS = { merchant: M, customer: C, tablet: T, admin: D };
-const navButton = (surf, [id, t]) => `<button type="button" data-go="${id}" ${S.view[surf] === id ? 'aria-current="page"' : ''}>${t}</button>`;
+const navButton = (surf, [id, t]) => (id ? `<button type="button" data-go="${id}" ${S.view[surf] === id ? 'aria-current="page"' : ''}>${t}</button>` : `<span class="ng">${t}</span>`);
 const render = (moved) => {
   const surf = S.surf, view = S.view[surf];
   const [section, release] = DOC[`${surf}/${view}`];
@@ -540,10 +586,16 @@ const render = (moved) => {
     : `<div class="frame ${surf} ${S.narrow && surf === 'merchant' ? 'narrow' : ''}"><div class="inner"><nav class="side" aria-label="${SURFACES[surf]}"><b class="store">${{ merchant: 'شاورما الأصيل', admin: 'إدارة Brodone', tablet: 'العليا · خالد' }[surf]}</b>${NAV[surf].map((n) => navButton(surf, n)).join('')}</nav><div class="body" id="screen">${body}</div>${surf === 'merchant' ? `<nav class="bottom" aria-label="تنقل الجوال">${bottom.map((n) => navButton(surf, n)).join('')}</nav>` : ''}</div></div>`;
   const keep = document.activeElement?.id;
   const top = document.querySelector('#screen')?.scrollTop ?? 0;
-  app.innerHTML = `<div class="surfs" role="group" aria-label="الواجهة">${Object.entries(SURFACES).map(([k, t]) => `<button type="button" data-surf="${k}" aria-pressed="${k === surf}">${t}</button>`).join('')}</div>
-<p class="meta"><a href="/${DOC_PAGE[section.split('.')[0]]}#s-${section.replace('.', '-')}">المواصفات: القسم ${section}</a><span>الإصدار ${release}</span><span>بيانات تجريبية</span>${surf === 'merchant' ? `<button type="button" class="link" data-act="narrow">${S.narrow ? 'عرض الكمبيوتر' : 'عرض الجوال'}</button>` : ''}</p>${chrome}<div class="toast" role="status">${S.toast ? esc(S.toast) : ''}</div><div class="tip" hidden></div>`;
+  const step = S.tour === null ? null : TOUR[S.tour];
+  const guide = step
+    ? `<section class="guide on" aria-label="الجولة"><p><b>${S.tour + 1} من ${TOUR.length}</b> ${step[1]}</p><div class="row">${S.tour < TOUR.length - 1 ? b('tour', 'التالي', 'main', S.tour + 1) : b('endtour', 'أنهِ الجولة', 'main')}${S.tour < TOUR.length - 1 ? b('endtour', 'خروج', 'ghost') : b('tour', 'أعدها', 'ghost', 0)}</div></section>`
+    : `<section class="guide"><p>${WHY[`${surf}/${view}`]}</p><div class="row">${b('tour', 'ابدأ جولة موجّهة', 'main', 0)}</div></section>`;
+  app.innerHTML = `<div class="surfs" role="group" aria-label="الواجهة">${Object.entries(SURFACES).map(([k, t]) => `<button type="button" data-surf="${k}" aria-pressed="${k === surf}"><b>${t}</b><small>${WHO[k]}</small></button>`).join('')}</div>
+${guide}${chrome}<p class="meta"><a href="/${DOC_PAGE[section.split('.')[0]]}#s-${section.replace('.', '-')}">مواصفات هذه الشاشة</a><span>الإصدار ${release}</span>${surf === 'merchant' && !small.matches ? `<button type="button" class="link" data-act="narrow">${S.narrow ? 'عرض الكمبيوتر' : 'شاهدها على الجوال'}</button>` : ''}</p><div class="toast" role="status">${S.toast ? esc(S.toast) : ''}</div><div class="tip" hidden></div>`;
   const screen = document.querySelector('#screen');
-  if (moved) { screen.scrollTop = 0; screen.querySelector('h2')?.setAttribute('tabindex', '-1'); screen.querySelector('h2')?.focus({ preventScroll: true }); } else { screen.scrollTop = top; if (keep) document.getElementById(keep)?.focus(); }
+  if (moved) { screen.scrollTop = 0; screen.querySelector('h2')?.setAttribute('tabindex', '-1'); screen.querySelector('h2')?.focus({ preventScroll: true }); if (small.matches && render.ran) document.querySelector('.guide').scrollIntoView(); } else { screen.scrollTop = top; if (keep) document.getElementById(keep)?.focus(); }
+  if (small.matches && S.open) document.querySelector('.panel')?.scrollIntoView();
+  render.ran = true;
   clearTimeout(render.t);
   if (S.toast) { S.toast = null; render.t = setTimeout(() => { const t = document.querySelector('.toast'); if (t) t.textContent = ''; }, 5000); }
 };
@@ -558,7 +610,7 @@ addEventListener('hashchange', () => route(true));
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-surf],[data-go],[data-act]');
   if (!el) return;
-  if (el.dataset.surf) { location.hash = `${el.dataset.surf}/${S.view[el.dataset.surf]}`; return; }
+  if (el.dataset.surf) { S.tour = null; location.hash = `${el.dataset.surf}/${S.view[el.dataset.surf]}`; return; }
   if (el.dataset.go) { if (el.dataset.go === S.view[S.surf]) { S.app = null; render(true); } else openView(el.dataset.go); return; }
   const before = location.hash;
   ACT[el.dataset.act](el.dataset.arg);
