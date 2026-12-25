@@ -25,7 +25,7 @@ const GROUPS = [
   ['الفكرة', [
     ['01-vision', 'الفكرة والأهداف', 'المشكلة، والحل، وكم يوفر المطعم، وما الذي لن نبنيه.'],
     ['02-personas', 'من يستخدم Brodone', 'ست شخصيات، ويوم كل واحدة منها مع التطبيق.'],
-    ['12-benchmark', 'دراسة المنافسين', 'ماذا يقدم Foodhub و ChowNow، وما الذي أخذناه أو استبعدناه ولماذا.'],
+    ['12-benchmark', 'دراسة المنافسين', 'ماذا يقدم Foodhub و ChowNow و Revio، وما الذي أخذناه أو استبعدناه ولماذا.'],
     ['00-intro', 'القرارات المعتمدة', 'قراراتك التسعة، والقيود الخمسة قبل البرمجة، وجدول الأرقام الافتراضية.'],
   ]],
   ['العميل والمندوب', [
@@ -36,6 +36,7 @@ const GROUPS = [
   ['التاجر', [
     ['16-merchant-screens', 'شاشات التاجر', 'كل صفحة في لوحة التاجر وتابلت الكاشير، وما فيها.', '04-merchant'],
     ['04-merchant', 'قواعد لوحة التاجر', 'كيف يستقبل المطعم الطلبات ويدير المنيو والأوقات والموظفين.', '16-merchant-screens'],
+    ['19-tools', 'أدوات التاجر', 'ما يشغّله التاجر لمتجره بنفسه: ختم الزيارة، وبطاقة المحفظة، وشاشة الفرع، وغيرها.'],
     ['13-growth', 'العملاء والولاء والحملات', 'كيف يعيد التاجر عملاءه بنفسه دون أن يرى أرقامهم.'],
     ['14-integrations', 'الربط والتتبع', 'ربط جوجل وميتا وتيك توك وسناب، ومعرفة مصدر كل طلب.'],
     ['15-ai', 'أدوات الذكاء', 'يسأل التاجر عن مطعمه ويحصل على جواب من أرقامه.'],
@@ -68,8 +69,8 @@ const shot = (name, text, lazy = true) => {
   const size = pictures.get(name);
   if (!size) throw new Error(`Missing picture ${name}.webp`);
   const small = pictures.get(`${name}-m`);
-  const [surface, view] = name === 'tablet-new-order' ? ['tablet', 'board'] : name.split('-');
-  return `<figure class="shot${size.w < 500 ? ' tall' : ''}"><a href="/prototype#${surface}/${view}"><picture>${small ? `<source media="(max-width:640px)" srcset="/images/${name}-m.webp" width="${small.w}" height="${small.h}">` : ''}<img src="/images/${name}.webp" alt="${esc(text)}" width="${size.w}" height="${size.h}"${lazy ? ' loading="lazy"' : ''}></picture></a><figcaption>${esc(text)}</figcaption></figure>`;
+  const link = name === 'tablet-new-order' ? 'tablet/board' : name.replaceAll('-', '/');
+  return `<figure class="shot${size.w < 500 ? ' tall' : ''}"><a href="/prototype#${link}"><picture>${small ? `<source media="(max-width:640px)" srcset="/images/${name}-m.webp" width="${small.w}" height="${small.h}">` : ''}<img src="/images/${name}.webp" alt="${esc(text)}" width="${size.w}" height="${size.h}"${lazy ? ' loading="lazy"' : ''}></picture></a><figcaption>${esc(text)}</figcaption></figure>`;
 };
 
 const lexer = new Marked();
@@ -241,7 +242,7 @@ const roadmap = page('10-nfr-roadmap').tokens;
 const open = roadmap.slice(roadmap.findIndex((t) => t.type === 'heading' && t.text.startsWith('10.11 '))).find((t) => t.type === 'table').rows.map((row) => row.map((c) => plain(c.text)));
 const urgent = ['11', '10', '5', '8'].map((n) => open.find((row) => row[0] === n)).filter(Boolean);
 const faces = [
-  ['لوحة التاجر', 'صاحب المطعم يعرف مبيعاته، ويدير المنيو والعملاء والإعلانات.', '1.0', '16-merchant-screens', [['merchant-home', 'الداشبورد: أول ما يراه التاجر'], ['merchant-apps', 'التطبيقات والربط (الإصدار 1.2)'], ['merchant-marketing', 'الحملات والولاء (الإصدار 1.2)']]],
+  ['لوحة التاجر', 'صاحب المطعم يعرف مبيعاته، ويدير المنيو والعملاء والإعلانات.', '1.0', '16-merchant-screens', [['merchant-home', 'الداشبورد: أول ما يراه التاجر'], ['merchant-tools', 'أدوات يشغّلها التاجر بنفسه (الإصدار 1.2)'], ['merchant-apps', 'الربط الخارجي (الإصدار 1.2)'], ['merchant-marketing', 'الحملات والولاء (الإصدار 1.2)']]],
   ['تطبيق العميل', 'يختار المطعم ويدفع ويتابع طلبه.', '1.0', '17-customer-screens', [['customer-home', 'الرئيسية'], ['customer-store', 'المطعم'], ['customer-item', 'الصنف'], ['customer-cart', 'السلة']]],
   ['تابلت الكاشير', 'يصل الطلب بصوت واضح، فيقبله الكاشير ويجهّزه.', '1.0', '16-merchant-screens#s-16-12', [['tablet-new-order', 'لحظة وصول طلب جديد']]],
   ['لوحة الإدارة', 'أنت وفريقك: الموافقات والأسعار والشكاوى.', '1.0', '18-admin-screens', [['admin-queue', 'قائمة العمل اليومية'], ['admin-money', 'إيراد المنصة والأسعار']]],
@@ -250,7 +251,7 @@ const faces = [
 const releases = [
   ['1.0', 'الاستلام من الفرع', 'المنيو والدفع والعروض والباركود والتقارير. مدينة واحدة و30 مطعمًا.'],
   ['1.1', 'التوصيل', 'مناديب المطعم والكوبونات وسعة المطبخ. يبدأ بعد الترخيص.'],
-  ['1.2', 'النمو والذكاء', 'العملاء والولاء والحملات، والربط مع جوجل وميتا وتيك توك وسناب، والمساعد الذكي.'],
+  ['1.2', 'النمو والذكاء', 'العملاء والولاء والحملات، وأدوات الفرع، والربط مع جوجل وميتا وتيك توك وسناب، والمساعد الذكي.'],
   ['2.0', 'التوسع', 'ربط نقاط البيع، وشاشة المطبخ، والطلب من الطاولة، والمناسبات.'],
 ];
 writeFileSync(join(out, 'index.html'), layout({ home: true, title: 'نظرة عامة', body: `<div class="home">

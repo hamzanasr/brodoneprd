@@ -19,13 +19,14 @@
 | 9. قاعدة البيانات والربط | [09-architecture.md](docs/prd/09-architecture.md) |
 | 10. غير الوظيفية وخطة الإطلاق | [10-nfr-roadmap.md](docs/prd/10-nfr-roadmap.md) |
 | 11. الأفكار المضافة وجاهزية التسويق | [11-ideas-marketing.md](docs/prd/11-ideas-marketing.md) |
-| 12. دراسة Foodhub و ChowNow وقرارات الإضافة | [12-benchmark.md](docs/prd/12-benchmark.md) |
+| 12. دراسة Foodhub و ChowNow و Revio وقرارات الإضافة | [12-benchmark.md](docs/prd/12-benchmark.md) |
 | 13. نمو التاجر: العملاء والولاء والحملات | [13-growth.md](docs/prd/13-growth.md) |
 | 14. التطبيقات والربط والتتبع | [14-integrations.md](docs/prd/14-integrations.md) |
 | 15. الذكاء الاصطناعي للتاجر | [15-ai.md](docs/prd/15-ai.md) |
 | 16. لوحة التاجر وتطبيقه صفحة بصفحة | [16-merchant-screens.md](docs/prd/16-merchant-screens.md) |
 | 17. تطبيق العميل والموقع والمندوب شاشة بشاشة | [17-customer-screens.md](docs/prd/17-customer-screens.md) |
 | 18. لوحة الإدارة صفحة بصفحة | [18-admin-screens.md](docs/prd/18-admin-screens.md) |
+| 19. أدوات التاجر | [19-tools.md](docs/prd/19-tools.md) |
 
 </div>
 

@@ -13,9 +13,10 @@ mkdirSync(dir, { recursive: true });
 
 // [file, screen, clicks before the picture]
 const WIDE = [
-  ...['home', 'orders', 'menu', 'customers', 'marketing', 'reviews', 'reports', 'ai', 'apps', 'finance', 'settings'].map((v) => [`merchant-${v}`, `merchant/${v}`]),
-  ...['queue', 'pulse', 'merchants', 'approvals', 'money', 'integrations', 'aiops'].map((v) => [`admin-${v}`, `admin/${v}`]),
-  ['tablet-board', 'tablet/board'],
+  ...['home', 'orders', 'menu', 'customers', 'marketing', 'reviews', 'reports', 'ai', 'tools', 'apps', 'finance', 'settings'].map((v) => [`merchant-${v}`, `merchant/${v}`]),
+  ...['visit', 'wallet', 'boost', 'screen', 'design'].map((id) => [`merchant-tools-${id}`, 'merchant/tools', [`[data-act=tool][data-arg=${id}]`, ...(['boost', 'screen'].includes(id) ? ['[data-act=toolsw]'] : [])]]),
+  ...['queue', 'pulse', 'merchants', 'approvals', 'money', 'integrations', 'aiops', 'flags'].map((v) => [`admin-${v}`, `admin/${v}`]),
+  ['tablet-board', 'tablet/board'], ['tablet-scan', 'tablet/scan', ['[data-act=scan]']],
 ];
 const HIDE = '.toast,.sim{display:none!important}';
 const FULL = `.inner{height:auto!important;min-height:0!important}.body{overflow:visible!important}.frame{width:1280px;border-radius:0!important;border:0!important}${HIDE}`;
@@ -52,7 +53,12 @@ const show = async (page, hash) => {
 
 const wide = async (list, css, width, end = '') => {
   const page = await open(css, width);
-  for (const [file, hash] of list) { await show(page, hash); await save(page, '.frame', file + end); }
+  for (const [file, hash, clicks = []] of list) {
+    await show(page, hash);
+    for (const sel of clicks) { await page.click(`#screen ${sel} >> nth=0`); await page.waitForTimeout(100); }
+    await save(page, '.frame', file + end);
+    if (clicks.length) await page.reload().then(() => page.addStyleTag({ content: css })); // the next picture starts from the first state
+  }
 };
 // One customer journey, so the cart, payment and tracking screens hold a real order.
 const phone = async () => {
@@ -61,6 +67,14 @@ const phone = async () => {
   await show(page, 'customer/home');
   await save(page, '.phone', 'customer-home');
   for (const v of ['store', 'cards', 'privacy']) { await show(page, `customer/${v}`); await save(page, '.phone', `customer-${v}`); }
+  for (const v of ['code', 'pass']) {
+    await show(page, 'customer/home');
+    await show(page, 'customer/cards');
+    await page.evaluate(() => document.querySelector('[data-go=cards][aria-current]').click());
+    await page.click(`[data-act=cview][data-arg=${v}]`);
+    await page.waitForTimeout(150);
+    await save(page, '.phone', `customer-cards-${v}`);
+  }
   await show(page, 'customer/store');
   await page.click('.phone .food >> nth=0');
   await page.waitForTimeout(150);

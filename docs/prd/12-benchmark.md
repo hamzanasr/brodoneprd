@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# 12. دراسة Foodhub و ChowNow وقرارات الإضافة (Benchmark)
+# 12. دراسة Foodhub و ChowNow و Revio وقرارات الإضافة (Benchmark)
 
 قرأنا 12 صفحة رسمية لـ Foodhub و18 صفحة رسمية لـ ChowNow في 25 ديسمبر 2026. لم نجرّب المنتجين بحساب حقيقي، فكل ما هنا هو ما تعلنه الشركتان عن نفسيهما. موقع Foodhub للأعمال يحوّل الآن إلى علامتها الأم Touch2Success.
 
@@ -93,10 +93,31 @@
 3. **من Foodhub: لوحة صغيرة في الجوال لفتح المتجر وإيقافه ومتابعة المبيعات.** أبو فهد مالك غير تقني، والجوال جهازه الأول، لذلك صُممت لوحة التاجر للجوال أولًا (القسم 16.1).
 4. **من Foodhub: مصدر الطلب ظاهر على كل تذكرة.** أضفناه على بطاقة الطلب والتقارير.
 
-## 12.6 المصادر
+## 12.6 دراسة Revio: أدوات يديرها المحل بنفسه
+
+Revio برنامج ولاء للمحلات المحلية وليس تطبيق طلبات. قرأنا دليله وصفحات منتجه وأسعاره في 25 ديسمبر 2026.
+
+| ما يقدمه Revio | عندنا | القرار |
+|---|---|---|
+| بطاقة أختام ونقاط ومكافآت | `MER-14` | موجود |
+| رسائل تلقائية، مثل عيد الميلاد و«اشتقنا لك» | `MER-16` | موجود، دون جمع تاريخ الميلاد |
+| **ختم بمسح بطاقة العميل في المحل** | لم يكن عندنا | أُضيف `MER-23` |
+| **بطاقة في Apple Wallet وGoogle Wallet** | لم تكن عندنا | أُضيفت `MER-24` |
+| **مضاعفة في الساعات الهادئة** | لم تكن عندنا | أُضيفت `MER-25` |
+| مكافآت بين محلين، ومستويات | مستويات فقط، مؤجلة | 2.0: `MER-28` و`MER-29` |
+| عجلة الحظ وقوائم المتصدرين | لا | مستبعد (19.9) |
+| تطبيق باسم المحل، 129 دولارًا شهريًا | لا | السؤال 9 في 10.11 |
+
+**ما نقدمه ولم نجده لدى Revio:** الطلب والدفع، ومعرفة ما طلبه العميل، والربط بالإعلانات، والمساعد الذكي. لذلك كانت الفكرة الأهم منه هي طريقة عرض الأدوات للتاجر، وليس الأدوات وحدها.
+
+**في السوق السعودي:** تطبيق LoyaPro في متجر Foodics يقدم أختامًا وبطاقات محفظة. فميزتنا أن البطاقة نفسها تجمع طلب التطبيق وزيارة الفرع.
+
+## 12.7 المصادر
 
 - **Foodhub / Touch2Success:** [الطلب الإلكتروني](https://touch2success.com/online-ordering/)، و[تطبيق My Business Hub](https://touch2success.com/blogs/my-business-hub-for-restaurant-owners/)، و[الكاشير](https://touch2success.com/point-of-sale/)، و[شاشة المطبخ](https://touch2success.com/kitchen-display/)، و[الكشك](https://touch2success.com/kiosk/)، و[التسويق](https://touch2success.com/marketing/)، و[طلب الطاولة](https://touch2success.com/table-ordering-system/)، و[السوق العام](https://touch2success.com/foodhub/).
 - **ChowNow:** [الأسعار](https://get.chownow.com/pricing/)، و[ميزات الربع الثاني](https://get.chownow.com/products/q2-feature-release/)، و[البريد والرسائل](https://get.chownow.com/products/email-sms-marketing/)، و[برنامج المكافآت](https://get.chownow.com/products/rewards-program/)، و[التقارير المتقدمة](https://get.chownow.com/products/advanced-reporting/)، و[سقف الطلبات](https://get.chownow.com/restaurant-support/how-do-i-manage-order-volume-with-order-throttling-settings/)، و[المناسبات](https://get.chownow.com/products/catering/)، و[شبكة الاكتشاف](https://get.chownow.com/products/discovery-network/)، و[التوصيل المرن](https://get.chownow.com/products/flex-delivery/)، و[شراكة الرد الهاتفي 2023](https://www.businesswire.com/news/home/20230829760942/en).
+- **Revio:** [دليل المنتج](https://www.revio.so/product-guide/)، و[الأسعار](https://www.revio.so/pricing/)، و[ولاء المطاعم](https://www.revio.so/restaurant-loyalty-program/)، و[بطاقة Apple Wallet](https://www.revio.so/apple-wallet-loyalty-card/).
+- **LoyaPro:** [صفحته في متجر Foodics](https://www.foodics.com/portfolio/loyapro/).
 - **للمقارنة في الذكاء الاصطناعي:** [Toast IQ](https://support.toasttab.com/en/article/Toast-IQ-Overview?lang=en_US).
 
 **تعارض وجدناه في المصادر:** ChowNow تذكر أكثر من 30 نظام نقاط بيع في صفحة الأسعار وأكثر من 20 في قائمة الموقع. الأسعار أعلاه للمقارنة فقط، وقد تتغير.

@@ -906,6 +906,7 @@ LIMIT 1;
 | Deferred Deep Link | AppsFlyer أو Branch | إعادة المسح | رسالة «امسح الرمز مجددًا» |
 | الفوترة الإلكترونية | مزود معتمد متوافق مع فاتورة | ربط مباشر في P2 | طابور إعادة محاولة |
 | القياس الإعلاني للتجار (1.2) | GA4 وMeta وTikTok وSnapchat من الخادم | لا بديل | طابور 24 ساعة، ولا أثر على الطلب |
+| بطاقات المحفظة (1.2) | Apple Wallet وGoogle Wallet بحساب Brodone | بطاقة ويب | الأختام صحيحة لدينا، ويُعاد التحديث حتى 24 ساعة |
 | النموذج اللغوي (1.2) | يُختار باختبار 15.11 | مزود ثانٍ خلف الواجهة نفسها | «المساعد غير متاح»، والتقارير تعمل |
 | الأعطال والمراقبة | Sentry و Prometheus و Grafana | خدمة سحابية مكافئة | لا أثر على الطلب |
 
@@ -928,6 +929,12 @@ LIMIT 1;
 | `merchant_integrations`, `integration_deliveries` | الربط وإرسال الأحداث | المفاتيح مشفرة |
 | `ad_spend_daily` | الإنفاق اليومي | سجل واحد لكل قناة ويوم |
 | `ai_interactions` | الأسئلة والتكلفة والتقييم | دون بيانات شخصية |
+| `merchant_tools` | حالة كل أداة وإعدادها لدى التاجر | سجل واحد لكل أداة |
+| `visit_stamps` | أختام الزيارة | ليست طلبًا، ولا تدخل في الرسوم |
+| `stamp_boosts` | ساعات الأختام المضاعفة | الفترة المنتهية تبقى للمراجعة |
+| `wallet_passes`, `wallet_devices` | بطاقات المحفظة وأجهزتها | الرمز عشوائي، وليس الجوال |
+| `branch_screens` | شاشات الفرع | رمز الربط لمرة واحدة، ويُحفظ مشفرًا |
+| `designs` | تصاميم المنشورات | رابط تتبع واحد لكل تصميم |
 
 ```sql
 ALTER TABLE menu_items ADD COLUMN cost_halalas INT CHECK (cost_halalas >= 0); -- ex-VAT, owner only
@@ -1069,15 +1076,20 @@ CREATE INDEX events_merchant_ix ON analytics_events (merchant_id, name, occurred
 CREATE TABLE merchant_customers (
   merchant_id UUID NOT NULL REFERENCES merchants(id),
   user_id UUID NOT NULL REFERENCES users(id),
-  first_order_at TIMESTAMPTZ NOT NULL,
-  last_order_at TIMESTAMPTZ NOT NULL,
-  orders_count INT NOT NULL CHECK (orders_count > 0),
+  first_order_at TIMESTAMPTZ,             -- NULL until the first app order
+  last_order_at TIMESTAMPTZ,
+  orders_count INT NOT NULL DEFAULT 0 CHECK (orders_count >= 0),
+  visits_count INT NOT NULL DEFAULT 0 CHECK (visits_count >= 0),
+  last_visit_at TIMESTAMPTZ,
   orders_90d INT NOT NULL DEFAULT 0,
   spent_halalas BIGINT NOT NULL DEFAULT 0,
-  segment TEXT NOT NULL CHECK (segment IN ('NEW','LOYAL','ACTIVE','AT_RISK','LOST')),
+  segment TEXT NOT NULL CHECK (segment IN ('NEW','LOYAL','ACTIVE','AT_RISK','LOST','BRANCH_ONLY')),
   note TEXT CHECK (char_length(note) <= 200),
   computed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (merchant_id, user_id)
+  PRIMARY KEY (merchant_id, user_id),
+  CHECK (orders_count + visits_count > 0),
+  CHECK ((orders_count > 0) = (first_order_at IS NOT NULL)),
+  CHECK ((segment = 'BRANCH_ONLY') = (orders_count = 0))
 );
 
 CREATE TABLE loyalty_programs (
@@ -1175,6 +1187,105 @@ CREATE TABLE ai_interactions (
   cost_microhalalas BIGINT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Section 19: merchant tools
+CREATE TABLE merchant_tools (
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  tool TEXT NOT NULL CHECK (tool IN
+    ('VISIT_STAMP','WALLET_PASS','STAMP_BOOST','BRANCH_SCREEN','POSTER')),
+  status TEXT NOT NULL DEFAULT 'OFF' CHECK (status IN ('OFF','NEEDS_SETUP','ON','CLOSING','BLOCKED')),
+  config JSONB NOT NULL DEFAULT '{}',
+  updated_by UUID REFERENCES users(id),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (merchant_id, tool)
+);
+
+CREATE TABLE visit_stamps (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  card_id UUID NOT NULL REFERENCES loyalty_cards(id),
+  branch_id UUID NOT NULL REFERENCES branches(id),
+  cashier_id UUID NOT NULL REFERENCES users(id),
+  amount_halalas INT NOT NULL CHECK (amount_halalas > 0),  -- typed by the cashier, not revenue
+  source TEXT NOT NULL CHECK (source IN ('APP_CODE','WALLET_CODE')),
+  scan_key TEXT NOT NULL UNIQUE,          -- one-time code or offline scan id, so a retry adds nothing
+  scanned_at TIMESTAMPTZ NOT NULL,        -- the time on the tablet, also when sent later
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reversed_at TIMESTAMPTZ,
+  reversed_by UUID REFERENCES users(id),
+  reverse_reason TEXT,
+  CHECK (received_at <= scanned_at + interval '24 hours'),
+  CHECK ((reversed_at IS NULL) = (reversed_by IS NULL))
+);
+CREATE INDEX visits_card_ix ON visit_stamps (card_id, scanned_at DESC);
+CREATE INDEX visits_cashier_ix ON visit_stamps (cashier_id, scanned_at DESC);
+
+ALTER TABLE loyalty_ledger
+  ADD COLUMN visit_id UUID REFERENCES visit_stamps(id),
+  ADD CONSTRAINT one_source_per_entry CHECK (num_nonnulls(order_id, visit_id) <= 1),
+  ADD CONSTRAINT visit_counts_once UNIQUE (visit_id, kind);
+
+CREATE TABLE stamp_boosts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  program_id UUID NOT NULL REFERENCES loyalty_programs(id),
+  weekday SMALLINT NOT NULL CHECK (weekday BETWEEN 0 AND 6),        -- 0 = Sunday
+  start_minute SMALLINT NOT NULL CHECK (start_minute BETWEEN 0 AND 1439),
+  duration_min SMALLINT NOT NULL CHECK (duration_min BETWEEN 60 AND 720),  -- may pass midnight
+  applies_to TEXT NOT NULL DEFAULT 'BOTH' CHECK (applies_to IN ('ORDERS','VISITS','BOTH')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ended_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX open_boost_start ON stamp_boosts (program_id, weekday, start_minute) WHERE ended_at IS NULL;
+
+CREATE TABLE wallet_passes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  card_id UUID NOT NULL REFERENCES loyalty_cards(id),
+  platform TEXT NOT NULL CHECK (platform IN ('APPLE','GOOGLE','WEB')),
+  serial TEXT NOT NULL UNIQUE,
+  barcode_token TEXT NOT NULL UNIQUE,     -- random, never the phone number
+  auth_token_hash BYTEA,                  -- Apple update requests
+  balance_shown INT NOT NULL DEFAULT 0,   -- push only when the real balance differs
+  last_pushed_at TIMESTAMPTZ,
+  last_error TEXT,
+  voided_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (card_id, platform)
+);
+
+CREATE TABLE wallet_devices (
+  pass_id UUID NOT NULL REFERENCES wallet_passes(id) ON DELETE CASCADE,
+  device_id TEXT NOT NULL,
+  push_token TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (pass_id, device_id)
+);
+
+CREATE TABLE branch_screens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  branch_id UUID REFERENCES branches(id),   -- NULL until the merchant types the code
+  pair_code_hash BYTEA,
+  pair_expires_at TIMESTAMPTZ,
+  token_hash BYTEA,
+  mode TEXT NOT NULL DEFAULT 'BOTH' CHECK (mode IN ('MENU','ORDERS','BOTH')),
+  portrait BOOLEAN NOT NULL DEFAULT false,
+  last_seen_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((branch_id IS NULL) = (token_hash IS NULL))
+);
+CREATE INDEX screens_branch_ix ON branch_screens (branch_id) WHERE revoked_at IS NULL;
+
+CREATE TABLE designs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  menu_item_id UUID NOT NULL REFERENCES menu_items(id),
+  tracking_link_id UUID NOT NULL UNIQUE REFERENCES tracking_links(id),
+  template TEXT NOT NULL,
+  size TEXT NOT NULL CHECK (size IN ('POST','STORY','A5')),
+  headline TEXT NOT NULL DEFAULT '' CHECK (char_length(headline) <= 40),
+  price_halalas INT NOT NULL CHECK (price_halalas > 0),  -- as printed, to find old prices
+  discount_permit_no TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 ```
 
 **مسارات API المضافة** (تحت `/v1`):
@@ -1194,6 +1305,15 @@ CREATE TABLE ai_interactions (
 | `GET /merchant/reports/marketing` | تاجر | تقرير 14.7 |
 | `POST /merchant/assistant/ask` | تاجر | سؤال، والرد متدفق |
 | `POST /admin/campaign-reviews/decision` | إدارة | قرار المراجعة |
+| `GET /merchant/tools` و`PUT /merchant/tools/{tool}` | المالك | حالة الأدوات وتشغيلها وضبطها |
+| `POST /merchant/visits` و`POST /merchant/visits/{id}/reverse` | كاشير | ختم زيارة والتراجع عنه |
+| `POST /merchant/visits/redeem` | كاشير | صرف مكافأة في الفرع برمز متغير أو رمز جوال |
+| `GET /me/loyalty/{cardId}/code` | عميل | رمز متغير صالح 60 ثانية |
+| `POST /me/loyalty/{cardId}/passes` | عميل | إنشاء بطاقة المحفظة |
+| `POST /public/loyalty/join` | زائر | الانضمام من باركود الفرع برمز تحقق |
+| `/wallet/apple/v1/*` | أجهزة Apple | تسجيل الجهاز وطلب النسخة الأخيرة |
+| `POST /merchant/screens/pair` و`GET /screens/feed` | تاجر، وشاشة | ربط الشاشة وبياناتها |
+| `POST /merchant/designs` | تاجر | تصميم ورابطه، والملف خلال 10 ثوانٍ |
 
 كل مسارات التاجر تأخذ هوية المتجر من الجلسة، وليس من الطلب المرسل.
 
