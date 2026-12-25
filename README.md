@@ -21,3 +21,11 @@
 | 11. الأفكار المضافة وجاهزية التسويق | [11-ideas-marketing.md](docs/prd/11-ideas-marketing.md) |
 
 </div>
+
+<div dir="rtl">
+
+## موقع الوثائق
+
+يتولّد الموقع من ملفات `docs/prd/` تلقائيًا عند كل نشر على Cloudflare، فيكفي تعديل ملفات Markdown. للمعاينة محليًا: `npm install` ثم `npm run dev`.
+
+</div>

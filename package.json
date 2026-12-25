@@ -1,0 +1,16 @@
+{
+  "name": "brodoneprd",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node site/build.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
+    "marked": "18.4.4",
+    "mermaid": "13.0.0",
+    "wrangler": "4.177.0"
+  }
+}
