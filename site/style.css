@@ -109,6 +109,11 @@ th,td{padding:10px 14px;text-align:start;vertical-align:top;border-bottom:1px so
 th{background:var(--soft);white-space:nowrap}
 tbody tr:last-child td{border-bottom:0}
 td code{overflow-wrap:normal}
+.list table,.nums table{min-width:0}
+.nums th{white-space:normal}
+.list td{overflow-wrap:break-word}
+.list td:first-child{white-space:nowrap}
+@media(max-width:700px){.list thead{display:none}.list :is(table,tbody,tr,td){display:block}.list tr{padding:10px 12px;border-bottom:1px solid var(--line)}.list tbody tr:last-child{border-bottom:0}.list td{border:0;padding:2px 0}.list td:nth-child(2){font-weight:700}.list td:nth-child(n+3)::before{content:attr(data-h) ": ";color:var(--dim)}.list td:first-child{float:inline-start;margin-inline-end:8px;font-weight:700}}
 .code{position:relative;margin:20px 0}
 .code pre{margin:0;padding:18px;background:var(--soft);border-radius:6px;font-size:14px;line-height:1.6;max-height:75vh;overflow:auto}
 .code pre code{background:none;padding:0;overflow-wrap:normal;font-size:inherit}

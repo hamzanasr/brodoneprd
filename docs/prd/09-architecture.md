@@ -169,7 +169,8 @@ CREATE TABLE merchant_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   merchant_id UUID NOT NULL REFERENCES merchants(id),
   type TEXT NOT NULL CHECK (type IN
-    ('CR','MUNICIPAL_LICENSE','VAT_CERT','IBAN_LETTER','SIGNATORY_ID','DELIVERY_LICENSE')),
+    ('CR','MUNICIPAL_LICENSE','VAT_CERT','IBAN_LETTER','SIGNATORY_ID',
+     'OWN_TRANSPORT_LICENSE','HOME_DELIVERY_PERMIT')),
   file_key TEXT NOT NULL,
   expires_on DATE,
   status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','APPROVED','REJECTED')),
@@ -402,9 +403,11 @@ CREATE TABLE riders (
   driver_card_expires DATE,
   operating_card_no TEXT,
   operating_card_expires DATE,
+  health_cert_expires DATE,
   is_active BOOLEAN NOT NULL DEFAULT true,
   UNIQUE (merchant_id, phone),
-  CHECK (employment <> 'CARRIER' OR (carrier_name IS NOT NULL AND carrier_license IS NOT NULL))
+  CHECK (employment <> 'CARRIER' OR (carrier_name IS NOT NULL AND carrier_license IS NOT NULL)),
+  CHECK (employment = 'CARRIER' OR vehicle_type = 'CAR')  -- no clear legal route for own motorcycles (D3)
 );
 
 CREATE TABLE rider_devices (
@@ -447,7 +450,7 @@ CREATE TABLE orders (
   source TEXT NOT NULL DEFAULT 'discovery'
     CHECK (source IN ('qr','link','discovery','reorder')),
   customer_note TEXT,
-  delivery_otp_encrypted BYTEA,           -- shown to the customer, so not hashed
+  delivery_otp_encrypted BYTEA,           -- shown to the customer, so not hashed; also the pickup code
   delivery_otp_attempts SMALLINT NOT NULL DEFAULT 0,
   delivered_without_otp BOOLEAN NOT NULL DEFAULT false,
   cancelled_by TEXT CHECK (cancelled_by IN ('CUSTOMER','MERCHANT','ADMIN','SYSTEM')),
@@ -562,7 +565,7 @@ CREATE TABLE delivery_assignments (
   order_id UUID NOT NULL REFERENCES orders(id),
   rider_id UUID NOT NULL REFERENCES riders(id),
   channel TEXT NOT NULL DEFAULT 'APP' CHECK (channel IN ('APP','LINK','MANUAL')),
-  token_hash TEXT,                        -- LINK only; one link may cover up to 4 orders
+  token_hash TEXT,                        -- LINK only; more than one order needs TRIP_ORDERS_MAX > 1
   opened_at TIMESTAMPTZ,
   device_id TEXT,
   expires_at TIMESTAMPTZ,
@@ -900,6 +903,8 @@ LIMIT 1;
 | خرائط وعناوين | Google Maps SDK و Places | Mapbox | الدبوس يعمل يدويًا، والمسافة تُحسب داخليًا في PostGIS |
 | ملاحة المندوب | رابط Google Maps | Apple Maps | عرض الإحداثيات والوصف |
 | الدفع والتقسيم | Moyasar، بعد اختبار 7.3 | Tap أو HyperPay | إخفاء الوسيلة وإتاحة COD |
+| شركات التوصيل (1.1) | تُختار بعد عروض مكتوبة (20.2) | شركة ثانية لكل مطعم | `ORD-15`، ثم الاستلام من الفرع |
+| مكالمة تنبيه المطعم | مزود محلي للرسائل والمكالمات | SMS | SMS وحدها |
 | SMS و OTP | مزود محلي مثل Unifonic | مزود ثانٍ جاهز | تحويل تلقائي بعد فشل 3 رسائل متتالية |
 | واتساب | WhatsApp Business API لرموز OTP | SMS | القناة الأخرى |
 | Push | FCM و APNs | لا بديل | SMS للأحداث الحرجة |
@@ -1316,5 +1321,90 @@ CREATE TABLE designs (
 | `POST /merchant/designs` | تاجر | تصميم ورابطه، والملف خلال 10 ثوانٍ |
 
 كل مسارات التاجر تأخذ هوية المتجر من الجلسة، وليس من الطلب المرسل.
+
+## 9.9 جداول شركات التوصيل والديون
+
+أعمدة `pos_code` و`pos_entered_at` و`merchant_debts` مع 1.0، والبقية مع 1.1.
+
+| الجدول | الغرض | قاعدة مهمة |
+|---|---|---|
+| `courier_accounts` | عقد المطعم مع شركة توصيل (`RID-10`) | لا يعمل دون موافقة الإدارة وترخيص ساري، والمفتاح مشفر |
+| `branch_couriers` | ترتيب الشركات لكل فرع | شركتان كحد أقصى |
+| `courier_jobs` | كل طلب كابتن وأوقاته | طلب نشط واحد لكل طلب عميل |
+| `merchant_debts` | ما دفعته Brodone عن المطعم في نزاع بطاقة (`PAY-08`) | مستقل عن الفواتير، ولا يُخصم من التسويات |
+
+```sql
+ALTER TABLE menu_items ADD COLUMN pos_code TEXT CHECK (char_length(pos_code) <= 60);
+ALTER TABLE modifiers ADD COLUMN pos_code TEXT CHECK (char_length(pos_code) <= 60);
+ALTER TABLE orders ADD COLUMN pos_entered_at TIMESTAMPTZ;
+ALTER TABLE merchant_documents ADD COLUMN branch_id UUID REFERENCES branches(id); -- NULL = whole merchant
+ALTER TABLE merchant_documents ADD CHECK (type <> 'HOME_DELIVERY_PERMIT' OR branch_id IS NOT NULL);
+ALTER TABLE branches ADD COLUMN delivery_method TEXT NOT NULL DEFAULT 'NONE'
+  CHECK (delivery_method IN ('NONE','OWN','PARTNER','BOTH'));
+ALTER TABLE branches ADD CHECK (NOT delivery_enabled OR delivery_method <> 'NONE');
+-- What the customer pays for a partner delivery: NULL = the courier price as quoted.
+ALTER TABLE branches ADD COLUMN partner_customer_fee_halalas INT CHECK (partner_customer_fee_halalas >= 0);
+
+CREATE TABLE courier_accounts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  provider TEXT NOT NULL,
+  license_no TEXT NOT NULL,
+  license_expires DATE NOT NULL,
+  credentials_encrypted BYTEA NOT NULL,
+  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','ACTIVE','REJECTED','STOPPED')),
+  approved_by UUID REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (merchant_id, provider),
+  CHECK (status <> 'ACTIVE' OR approved_by IS NOT NULL)
+);
+
+CREATE TABLE branch_couriers (
+  branch_id UUID NOT NULL REFERENCES branches(id) ON DELETE CASCADE,
+  account_id UUID NOT NULL REFERENCES courier_accounts(id) ON DELETE CASCADE,
+  priority SMALLINT NOT NULL CHECK (priority IN (1,2)),
+  PRIMARY KEY (branch_id, account_id),
+  UNIQUE (branch_id, priority)
+);
+
+CREATE TABLE courier_jobs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id UUID NOT NULL REFERENCES orders(id),
+  account_id UUID NOT NULL REFERENCES courier_accounts(id),
+  external_ref TEXT,
+  status TEXT NOT NULL DEFAULT 'SEARCHING' CHECK (status IN
+    ('SEARCHING','ASSIGNED','PICKED_UP','ARRIVED','DELIVERED','CANCELLED','FAILED')),
+  quote_halalas INT CHECK (quote_halalas >= 0),  -- incl. VAT, paid by the merchant to the carrier
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  assigned_at TIMESTAMPTZ,
+  picked_up_at TIMESTAMPTZ,
+  delivered_at TIMESTAMPTZ,
+  ended_reason TEXT,
+  UNIQUE (account_id, external_ref),
+  CHECK (status NOT IN ('CANCELLED','FAILED') OR ended_reason IS NOT NULL)
+);
+CREATE UNIQUE INDEX one_live_courier_job ON courier_jobs (order_id)
+  WHERE status NOT IN ('DELIVERED','CANCELLED','FAILED');
+
+CREATE TABLE merchant_debts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_id UUID NOT NULL REFERENCES merchants(id),
+  order_id UUID NOT NULL REFERENCES orders(id),
+  dispute_ref TEXT NOT NULL UNIQUE,
+  amount_halalas INT NOT NULL CHECK (amount_halalas > 0),
+  provider_fee_halalas INT NOT NULL DEFAULT 0 CHECK (provider_fee_halalas >= 0),
+  settled_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+```
+
+| الطريقة والمسار | المستخدم | الوظيفة |
+|---|---|---|
+| `PUT /merchant/branches/{id}/delivery-method` | المالك | الطريقة، وترتيب الشركات، ومن يدفع الرسم |
+| `POST /merchant/couriers` | المالك | إضافة شركة وعقدها |
+| `POST /admin/couriers/{id}/decision` | إدارة | قبول الترخيص أو رفضه |
+| `POST /webhooks/couriers/{provider}` | شركة التوصيل | تحديث المرحلة، بتوقيع ومنع تكرار |
+| `POST /orders/{id}/no-courier-response` | عميل | استلام، أو موعد آخر، أو إلغاء (`ORD-15`) |
+| `PUT /merchant/orders/{id}/pos-entered` | كاشير | «أُدخل في النظام» |
 
 </div>

@@ -26,7 +26,7 @@ const GROUPS = [
     ['01-vision', 'الفكرة والأهداف', 'المشكلة، والحل، وكم يوفر المطعم، وما الذي لن نبنيه.'],
     ['02-personas', 'من يستخدم Brodone', 'ست شخصيات، ويوم كل واحدة منها مع التطبيق.'],
     ['12-benchmark', 'دراسة المنافسين', 'ماذا يقدم Foodhub و ChowNow و Revio، وما الذي أخذناه أو استبعدناه ولماذا.'],
-    ['00-intro', 'القرارات المعتمدة', 'قراراتك التسعة، والقيود الخمسة قبل البرمجة، وجدول الأرقام الافتراضية.'],
+    ['00-intro', 'القرارات المعتمدة', 'قراراتك التسعة، والقيود الستة قبل البرمجة، وجدول الأرقام الافتراضية.'],
   ]],
   ['العميل والمندوب', [
     ['17-customer-screens', 'شاشات العميل والمندوب', 'ما يظهر في كل شاشة، من أول فتح للتطبيق حتى الاستلام.', '03-customer'],
@@ -51,6 +51,7 @@ const GROUPS = [
     ['07-payments', 'الدفع والتسويات', 'أين يذهب كل ريال، ومتى يصل إلى المطعم.'],
   ]],
   ['التنفيذ', [
+    ['20-problems', 'المشاكل وحلولها', '33 مشكلة متوقعة، منها نقص الكباتن، وحل كل واحدة، وأسئلة جاهزة للجهات.'],
     ['10-nfr-roadmap', 'خطة الإطلاق والمخاطر', 'الإصدارات والمواعيد والمخاطر والأسئلة التي تنتظر قرارك.'],
     ['09-architecture', 'قاعدة البيانات', 'للمطورين: الجداول والواجهات البرمجية والخدمات.'],
   ]],
@@ -166,8 +167,11 @@ const render = (page) => {
         return lines > 30 ? `<details class="fold"><summary>كود للمطورين (${lines} سطرًا)</summary>${code}</details>\n` : code;
       },
       table(t) {
-        const row = (cells, tag) => `<tr>${cells.map((c) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}>${this.parser.parseInline(c.tokens)}</${tag}>`).join('')}</tr>`;
-        return `<div class="scroll table" tabindex="0"><table class="c${Math.min(t.header.length, 6)}"><thead>${row(t.header, 'th')}</thead><tbody>${t.rows.map((r) => row(r, 'td')).join('')}</tbody></table></div>\n`;
+        const heads = t.header.map((c) => esc(plain(c.text)));
+        // Numbered lists of text (problems, decisions) must show every column without sideways scrolling: cards on phones.
+        const list = ['#', 'الترتيب'].includes(heads[0]) ? ' list' : t.align.filter((x) => x === 'right').length > 2 ? ' nums' : '';
+        const row = (cells, tag) => `<tr>${cells.map((c, i) => `<${tag}${tag === 'th' ? ' scope="col"' : ` data-h="${heads[i]}"`}>${this.parser.parseInline(c.tokens)}</${tag}>`).join('')}</tr>`;
+        return `<div class="scroll table${list}" tabindex="0"><table class="c${Math.min(t.header.length, 6)}"><thead>${row(t.header, 'th')}</thead><tbody>${t.rows.map((r) => row(r, 'td')).join('')}</tbody></table></div>\n`;
       },
     },
   });
@@ -240,7 +244,7 @@ pages.forEach((page, i) => {
 // The home page explains the product in plain words. Open decisions come from section 10.11, so they never drift.
 const roadmap = page('10-nfr-roadmap').tokens;
 const open = roadmap.slice(roadmap.findIndex((t) => t.type === 'heading' && t.text.startsWith('10.11 '))).find((t) => t.type === 'table').rows.map((row) => row.map((c) => plain(c.text)));
-const urgent = ['11', '10', '5', '8'].map((n) => open.find((row) => row[0] === n)).filter(Boolean);
+const urgent = ['15', '13', '14', '17'].map((n) => open.find((row) => row[0] === n)).filter(Boolean);
 const faces = [
   ['لوحة التاجر', 'صاحب المطعم يعرف مبيعاته، ويدير المنيو والعملاء والإعلانات.', '1.0', '16-merchant-screens', [['merchant-home', 'الداشبورد: أول ما يراه التاجر'], ['merchant-tools', 'أدوات يشغّلها التاجر بنفسه (الإصدار 1.2)'], ['merchant-apps', 'الربط الخارجي (الإصدار 1.2)'], ['merchant-marketing', 'الحملات والولاء (الإصدار 1.2)']]],
   ['تطبيق العميل', 'يختار المطعم ويدفع ويتابع طلبه.', '1.0', '17-customer-screens', [['customer-home', 'الرئيسية'], ['customer-store', 'المطعم'], ['customer-item', 'الصنف'], ['customer-cart', 'السلة']]],
