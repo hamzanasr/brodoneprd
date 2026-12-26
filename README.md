@@ -37,8 +37,8 @@
 
 يتولّد الموقع من ملفات `docs/prd/` تلقائيًا عند كل نشر على Cloudflare، فيكفي تعديل ملفات Markdown. للمعاينة محليًا: `npm install` ثم `npm run dev`.
 
-الموقع يضم أيضًا نموذجًا تفاعليًا للشاشات على `/prototype`، وملفاته `site/prototype.js` و`site/prototype.css`.
+الشاشات في الموقع صور ثابتة فقط. النموذج الذي تُلتقط منه (`site/prototype.js` و`site/prototype.css`) لا يُنشر.
 
-صور الشاشات في `docs/prd/images` مأخوذة من هذا النموذج. بعد تعديله تُحدَّث بالأمر `node site/shots.mjs` (الخطوات في أول الملف).
+صور الشاشات في `docs/prd/images` مأخوذة من هذا النموذج. بعد تعديله محليًا تُحدَّث بالأمر `node site/shots.mjs` (الخطوات في أول الملف).
 
 </div>

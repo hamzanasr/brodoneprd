@@ -837,7 +837,7 @@ LIMIT 1;
 | `POST /orders/{id}/cancel` | عميل | إلغاء أو طلب إلغاء |
 | `POST /orders/{id}/modification-response` | عميل | الرد على نفاد صنف |
 | `POST /orders/{id}/rating` و`POST /orders/{id}/complaints` | عميل | التقييم والشكوى |
-| `POST /merchant/orders/{id}/accept` | مطعم | القبول وزمن التجهيز |
+| `POST /merchant/orders/{id}/accept` | مطعم | القبول وزمن التجهيز. من تطبيق التاجر فقط، وجلسة الويب تُرفض بالرمز 403، وكذلك الرفض وتغيير الحالة |
 | `POST /merchant/orders/{id}/reject` | مطعم | الرفض بسبب |
 | `POST /merchant/orders/{id}/transitions` | مطعم | تغيير الحالة، ويقبل دفعات دون اتصال |
 | `POST /merchant/orders/{id}/shortage` | مطعم | بلاغ نفاد وبدائل |

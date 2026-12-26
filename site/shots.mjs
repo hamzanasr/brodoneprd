@@ -1,5 +1,6 @@
 // Takes the screen pictures used in docs/prd from the clickable prototype.
-// Run after changing the prototype: npm run build && npx wrangler dev, then: node site/shots.mjs [http://localhost:8787]
+// The published site leaves the prototype out, so serve it with: PROTOTYPE=1 npx wrangler dev
+// (PowerShell: $env:PROTOTYPE=1; npx wrangler dev), then: node site/shots.mjs [http://localhost:8787]
 // Needs Playwright with Chromium on the machine. The site build itself does not need it: the pictures are committed.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';

@@ -7,6 +7,8 @@ import { Marked } from 'marked';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'docs/prd');
 const out = join(root, 'dist');
+// The published site shows pictures only. The clickable prototype is built just for site/shots.mjs, which photographs it.
+const withPrototype = process.env.PROTOTYPE === '1';
 const modules = join(root, 'node_modules');
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -70,8 +72,7 @@ const shot = (name, text, lazy = true) => {
   const size = pictures.get(name);
   if (!size) throw new Error(`Missing picture ${name}.webp`);
   const small = pictures.get(`${name}-m`);
-  const link = name === 'tablet-new-order' ? 'tablet/board' : name.replaceAll('-', '/');
-  return `<figure class="shot${size.w < 500 ? ' tall' : ''}"><a href="/prototype#${link}"><picture>${small ? `<source media="(max-width:640px)" srcset="/images/${name}-m.webp" width="${small.w}" height="${small.h}">` : ''}<img src="/images/${name}.webp" alt="${esc(text)}" width="${size.w}" height="${size.h}"${lazy ? ' loading="lazy"' : ''}></picture></a><figcaption>${esc(text)}</figcaption></figure>`;
+  return `<figure class="shot${size.w < 500 ? ' tall' : ''}"><picture>${small ? `<source media="(max-width:640px)" srcset="/images/${name}-m.webp" width="${small.w}" height="${small.h}">` : ''}<img src="/images/${name}.webp" alt="${esc(text)}" width="${size.w}" height="${size.h}"${lazy ? ' loading="lazy"' : ''}></picture><figcaption>${esc(text)}</figcaption></figure>`;
 };
 
 const lexer = new Marked();
@@ -100,7 +101,7 @@ const pages = files.sort((a, b) => rank(a) - rank(b));
 const page = (name) => pages.find((p) => p.name === name);
 
 // Where each requirement ID (CUS-14) and numbered section (10.7) is defined.
-const targets = new Map([['/prototype', '/prototype']]);
+const targets = new Map();
 for (const p of [...pages].sort((a, b) => a.num - b.num)) {
   for (const t of p.tokens) {
     if (t.type !== 'heading') continue;
@@ -205,7 +206,6 @@ const layout = ({ page, title, body, toc = '', mermaid = false, home = false }) 
 <div class="shell${toc ? '' : ' wide'}">
 <nav id="nav" aria-label="أقسام الوثيقة">
 <a href="/"${home ? ' aria-current="page"' : ''}>نظرة عامة</a>
-<a href="/prototype">جرّب الشاشات</a>
 ${[...new Set(pages.map((p) => p.group))].map((g) => `<h2>${g}</h2><ul>${pages.filter((p) => p.group === g).map((p) => `<li><a href="${p.url}"${p === page ? ' aria-current="page"' : ''}>${esc(p.title)}</a></li>`).join('')}</ul>`).join('\n')}
 </nav>
 <main id="content" tabindex="-1">
@@ -246,9 +246,9 @@ const roadmap = page('10-nfr-roadmap').tokens;
 const open = roadmap.slice(roadmap.findIndex((t) => t.type === 'heading' && t.text.startsWith('10.11 '))).find((t) => t.type === 'table').rows.map((row) => row.map((c) => plain(c.text)));
 const urgent = ['15', '13', '14', '17'].map((n) => open.find((row) => row[0] === n)).filter(Boolean);
 const faces = [
-  ['لوحة التاجر', 'صاحب المطعم يعرف مبيعاته، ويدير المنيو والعملاء والإعلانات.', '1.0', '16-merchant-screens', [['merchant-home', 'الداشبورد: أول ما يراه التاجر'], ['merchant-tools', 'أدوات يشغّلها التاجر بنفسه (الإصدار 1.2)'], ['merchant-apps', 'الربط الخارجي (الإصدار 1.2)'], ['merchant-marketing', 'الحملات والولاء (الإصدار 1.2)']]],
+  ['لوحة التاجر', 'موقع ويب لصاحب المطعم: يعرف مبيعاته، ويدير المنيو والعملاء والإعلانات. لا تُستقبل الطلبات منه.', '1.0', '16-merchant-screens', [['merchant-home', 'الداشبورد: أول ما يراه التاجر'], ['merchant-tools', 'أدوات يشغّلها التاجر بنفسه (الإصدار 1.2)'], ['merchant-apps', 'الربط الخارجي (الإصدار 1.2)'], ['merchant-marketing', 'الحملات والولاء (الإصدار 1.2)']]],
   ['تطبيق العميل', 'يختار المطعم ويدفع ويتابع طلبه.', '1.0', '17-customer-screens', [['customer-home', 'الرئيسية'], ['customer-store', 'المطعم'], ['customer-item', 'الصنف'], ['customer-cart', 'السلة']]],
-  ['تابلت الكاشير', 'يصل الطلب بصوت واضح، فيقبله الكاشير ويجهّزه.', '1.0', '16-merchant-screens#s-16-12', [['tablet-new-order', 'لحظة وصول طلب جديد']]],
+  ['تطبيق التاجر', 'هنا فقط تُستقبل طلبات العملاء، على تابلت أو جوال: يصل الطلب بصوت واضح، فيقبله الكاشير ويجهّزه.', '1.0', '16-merchant-screens#s-16-12', [['tablet-new-order', 'لحظة وصول طلب جديد'], ['tablet-board', 'الطلبات حسب حالتها']]],
   ['لوحة الإدارة', 'أنت وفريقك: الموافقات والأسعار والشكاوى.', '1.0', '18-admin-screens', [['admin-queue', 'قائمة العمل اليومية'], ['admin-money', 'إيراد المنصة والأسعار']]],
   ['تطبيق المندوب', 'مندوب المطعم يوصل الطلب. لم تُرسم شاشاته بعد.', '1.1', '05-rider', []],
 ];
@@ -261,7 +261,7 @@ const releases = [
 writeFileSync(join(out, 'index.html'), layout({ home: true, title: 'نظرة عامة', body: `<div class="home">
 <header class="lead"><h1>كل مطاعمك في تطبيق واحد، دون نسبة من مبيعات المطعم</h1>
 <p class="sum">يطلب العميل من Brodone ويستلم من الفرع. يستلم المطعم قيمة الطلب مباشرة، ويدفع لنا ريالًا عن كل طلب مكتمل أول 6 أشهر، ثم اشتراكًا شهريًا تحدد أنت سعره.</p>
-<p class="acts"><a class="btn main" href="/prototype">جرّب الشاشات</a><a class="btn" href="/00-intro">القرارات المعتمدة</a></p><p>الصور من النموذج التفاعلي. الأسماء والأرقام فيها تجريبية، والرسومات مكان صور المطاعم. اضغط أي صورة لتجرّبها.</p></header>
+<p class="acts"><a class="btn main" href="/00-intro">القرارات المعتمدة</a></p><p>الأسماء والأرقام في صور الشاشات تجريبية، والرسومات مكان صور المطاعم.</p></header>
 ${faces.map(([n, d, v, spec, pics], i) => `<section class="face"><h2>${n}</h2><p>${d} <small>الإصدار ${v}</small> <a href="/${spec}">التفاصيل</a></p>${pics.length ? `<div class="shots">${pics.map(([f, t], k) => shot(f, t, i + k > 0)).join('')}</div>` : ''}</section>`).join('\n')}
 <section><h2>كيف يمر الطلب</h2><ol class="flow"><li><b>العميل يطلب ويدفع</b>من التطبيق، ويرى الإجمالي قبل الدفع.</li><li><b>المطعم يقبل</b>خلال 3 دقائق، وإلا يُعاد المبلغ.</li><li><b>العميل يستلم</b>من الفرع أو من سيارته.</li><li><b>المال يصل للمطعم</b>من مزود الدفع مباشرة، ولا يمر بحساب Brodone.</li></ol></section>
 <section><h2>متى نطلق ماذا</h2><ol class="plan">${releases.map(([v, t, d]) => `<li><small>${v}</small><b>${t}</b>${d}</li>`).join('')}</ol></section>
@@ -270,7 +270,7 @@ ${faces.map(([n, d, v, spec, pics], i) => `<section class="face"><h2>${n}</h2><p
 cpSync(join(src, 'images'), join(out, 'images'), { recursive: true });
 writeFileSync(join(out, 'assets/search.json'), JSON.stringify(index));
 writeFileSync(join(out, '404.html'), layout({ title: 'الصفحة غير موجودة', body: '<article><h1>الصفحة غير موجودة</h1><p>قد يكون الرابط قديمًا. ارجع إلى <a href="/">النظرة العامة</a> أو اختر قسمًا من القائمة.</p></article>' }));
-writeFileSync(join(out, 'prototype.html'), `${head('النموذج التفاعلي', '\n<link rel="stylesheet" href="/assets/prototype.css">')}<header class="top"><a class="brand" href="/">Brodone <span>النموذج التفاعلي</span></a><a class="back" href="/">الوثائق</a></header>
+if (withPrototype) writeFileSync(join(out, 'prototype.html'), `${head('النموذج التفاعلي', '\n<link rel="stylesheet" href="/assets/prototype.css">')}<header class="top"><a class="brand" href="/">Brodone <span>النموذج التفاعلي</span></a><a class="back" href="/">الوثائق</a></header>
 <main class="proto">
 <h1>جرّب شاشات Brodone</h1>
 <p class="lead">أربع واجهات تعمل معًا، والأسماء والأرقام تجريبية.</p>
@@ -282,7 +282,7 @@ writeFileSync(join(out, 'prototype.html'), `${head('النموذج التفاع�
 `);
 writeFileSync(join(out, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n');
 
-for (const f of ['style.css', 'app.js', 'prototype.css', 'prototype.js', 'icon.svg']) cpSync(join(root, 'site', f), join(out, 'assets', f));
+for (const f of ['style.css', 'app.js', 'icon.svg', ...(withPrototype ? ['prototype.css', 'prototype.js'] : [])]) cpSync(join(root, 'site', f), join(out, 'assets', f));
 cpSync(join(modules, 'mermaid/dist/mermaid.min.js'), join(out, 'assets/mermaid.min.js'));
 const font = join(modules, '@fontsource/ibm-plex-sans-arabic');
 for (const w of ['400', '700']) {

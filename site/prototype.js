@@ -5,7 +5,7 @@ const num = (n) => n.toLocaleString('en-US');
 const pct = (a, b) => `${Math.round((a / b - 1) * 1000) / 10}`;
 const sum = (list, f = (x) => x) => list.reduce((a, x) => a + f(x), 0);
 
-const SURFACES = { customer: 'تطبيق العميل', tablet: 'تابلت الكاشير', merchant: 'لوحة التاجر', admin: 'لوحة الإدارة' };
+const SURFACES = { customer: 'تطبيق العميل', tablet: 'تطبيق التاجر', merchant: 'لوحة التاجر', admin: 'لوحة الإدارة' };
 const WHO = { customer: 'يطلب ويدفع ويستلم', tablet: 'يقبل الطلب ويجهّزه', merchant: 'صاحب المطعم يدير كل شيء', admin: 'أنت وفريق Brodone' };
 const NAV = {
   merchant: [['', 'كل يوم'], ['home', 'الرئيسية'], ['orders', 'الطلبات'], ['menu', 'المنيو'], ['reviews', 'التقييمات والشكاوى'], ['', 'زيادة المبيعات'], ['customers', 'العملاء'], ['marketing', 'التسويق'], ['tools', 'الأدوات'], ['', 'فهم الأرقام'], ['reports', 'التقارير'], ['ai', 'المساعد الذكي'], ['', 'المتجر'], ['finance', 'المالية'], ['settings', 'الإعدادات']],
@@ -22,7 +22,7 @@ const DOC = {
   'customer/home': ['17.3', '1.0'], 'customer/store': ['17.4', '1.0'], 'customer/item': ['17.4', '1.0'], 'customer/cart': ['17.5', '1.0'], 'customer/pay': ['17.5', '1.0'], 'customer/track': ['17.6', '1.0'], 'customer/orders': ['17.6', '1.0'], 'customer/cards': ['17.7', '1.2'], 'customer/privacy': ['17.7', '1.0'],
 };
 const WHY = {
-  'merchant/home': 'هل كل شيء بخير؟ أرقام اليوم وما ينتظر قرارك.', 'merchant/orders': 'كل طلب في عموده، وزر واحد ينقله إلى الخطوة التالية.', 'merchant/menu': 'غيّر السعر أو أوقف صنفًا، ويرى العملاء التغيير فورًا.', 'merchant/customers': 'من يطلب دائمًا، ومن انقطع، وكم منهم يمكنك مراسلته.', 'merchant/marketing': 'أعد عملاءك بحملة أو بطاقة أختام، واعرف التكلفة قبل الإرسال.', 'merchant/reviews': 'رد على التقييمات وحل الشكاوى قبل انتهاء مهلتها.', 'merchant/reports': 'ماذا بعت، ومتى، ومن أين جاء العميل.', 'merchant/ai': 'اسأل عن مطعمك بكلامك، والجواب من أرقامك.', 'merchant/apps': 'اربط حساباتك الإعلانية لتعرف أي إعلان جلب طلبًا.', 'merchant/finance': 'كم سيصل إلى حسابك، ومتى، وما الذي خُصم.', 'merchant/settings': 'بيانات المتجر والفروع والموظفين والأجهزة.', 'merchant/more': 'بقية صفحات اللوحة.',
+  'merchant/home': 'هل كل شيء بخير؟ أرقام اليوم وما ينتظر قرارك.', 'merchant/orders': 'متابعة وسجل فقط. القبول والتجهيز من تطبيق التاجر.', 'merchant/menu': 'غيّر السعر أو أوقف صنفًا، ويرى العملاء التغيير فورًا.', 'merchant/customers': 'من يطلب دائمًا، ومن انقطع، وكم منهم يمكنك مراسلته.', 'merchant/marketing': 'أعد عملاءك بحملة أو بطاقة أختام، واعرف التكلفة قبل الإرسال.', 'merchant/reviews': 'رد على التقييمات وحل الشكاوى قبل انتهاء مهلتها.', 'merchant/reports': 'ماذا بعت، ومتى، ومن أين جاء العميل.', 'merchant/ai': 'اسأل عن مطعمك بكلامك، والجواب من أرقامك.', 'merchant/apps': 'اربط حساباتك الإعلانية لتعرف أي إعلان جلب طلبًا.', 'merchant/finance': 'كم سيصل إلى حسابك، ومتى، وما الذي خُصم.', 'merchant/settings': 'بيانات المتجر والفروع والموظفين والأجهزة.', 'merchant/more': 'بقية صفحات اللوحة.',
   'admin/queue': 'ما ينتظر قرار فريقك، والأقرب مهلة أولًا.', 'admin/pulse': 'هل المنصة تعمل الآن؟', 'admin/merchants': 'أي مطعم يتراجع ويحتاج اتصالًا، ولماذا.', 'admin/approvals': 'لا يظهر منتج ولا حملة للعملاء قبل قرارك هنا.', 'admin/money': 'إيراد المنصة، والأسعار التي تحددها أنت.', 'admin/integrations': 'حالة ربط جوجل وميتا وسناب لكل التجار.', 'admin/aiops': 'كم تكلف أدوات الذكاء، وهل أجوبتها صحيحة.', 'admin/flags': 'شغّل ميزة لتجار محددين قبل تعميمها.',
   'merchant/tools': 'كل ما تستطيع تشغيله لمتجرك، وتكلفته، ونتيجته.',
   'tablet/scan': 'زبون الفرع يأخذ ختمًا دون أن يطلب من التطبيق.', 'tablet/board': 'الكاشير يقبل الطلب ويجهّزه ويسلّمه.', 'tablet/stock': 'أوقف صنفًا انتهى، فيختفي من الطلب فورًا.', 'tablet/pause': 'أوقف استقبال الطلبات وقت الضغط.', 'tablet/shift': 'طابق النقد قبل إغلاق الوردية.',
@@ -235,7 +235,7 @@ ${o.car ? `<p class="box">عميل بالسيارة: ${o.car}</p>` : ''}
 <ul class="lines">${o.items.map((i) => `<li><b>${i.q}×</b><span>${esc(i.n)}${i.o ? `<small class="${i.x ? 'alert' : ''}">${esc(i.o)}</small>` : ''}</span></li>`).join('')}</ul>
 ${o.note ? `<p class="box warnbox">ملاحظة: ${esc(o.note)}</p>` : ''}
 <dl><dt>الإجمالي</dt><dd>${sar(o.total)} ريال</dd><dt>الدفع</dt><dd>${o.pay}</dd><dt>المصدر</dt><dd>${o.src}</dd>${back ? `<dt>مسترد</dt><dd>${sar(back)}</dd>` : ''}</dl>
-<div class="row">${NEXT[o.st] ? b('step', NEXT[o.st][1], 'main', o.id) : ''}${o.st === 'new' ? b('reject', 'رفض مع سبب', 'ghost', o.id) : ''}${o.st !== 'rejected' && !back && o.items.some((i) => i.n === 'حمص') ? b('refund', 'استرد حمصًا واحدًا', 'ghost', o.id) : ''}</div>
+<div class="row">${S.surf === 'tablet' && NEXT[o.st] ? b('step', NEXT[o.st][1], 'main', o.id) : ''}${S.surf === 'tablet' && o.st === 'new' ? b('reject', 'رفض مع سبب', 'ghost', o.id) : ''}${o.st !== 'rejected' && !back && o.items.some((i) => i.n === 'حمص') ? b('refund', 'استرد حمصًا واحدًا', 'ghost', o.id) : ''}</div>
 ${back ? '<p class="note">يعود المبلغ إلى بطاقة العميل. لا يمكن استرداد الصنف نفسه مرتين.</p>' : ''}</section>`;
 };
 
@@ -246,12 +246,15 @@ const M = {
     return `${head('اليوم حتى 21:00', '<span class="note">الجمعة · فرع العليا</span>')}
 <div class="kpis">${kpi('المبيعات', sar(t * 100), `أعلى ${pct(t, l)}% من الجمعة الماضية`, 'up')}${kpi('الطلبات', TODAY_ORDERS, `كانت ${LAST_ORDERS}`, 'up')}${kpi('متوسط الطلب', sar((t * 100) / TODAY_ORDERS), `كان ${sar((l * 100) / LAST_ORDERS)}`)}${kpi('التقييم', '4.6', 'من 212 تقييمًا')}</div>
 <div class="two">${card('يحتاج انتباهك', `<ul class="todo"><li><span>شكوى تنتهي مهلتها خلال ساعتين</span>${go('reviews', 'افتحها')}</li><li><span>«سلطة فتوش» نافدة منذ الظهر</span>${go('menu', 'راجعها')}</li><li><span>توقف ربط Google Ads</span>${go('apps', 'أصلحه')}</li></ul>`)}
-${card('الطلبات الآن', `<ul class="todo">${[['جديدة، بانتظار القبول', live3[0]], ['في المطبخ', live3[1]], ['جاهزة للاستلام', live3[2]]].map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul>`, go('orders', 'افتح الطلبات'))}</div>
+${card('الطلبات الآن', `<ul class="todo">${[['جديدة، بانتظار القبول', live3[0]], ['في المطبخ', live3[1]], ['جاهزة للاستلام', live3[2]]].map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul><p class="note">القبول والتجهيز من تطبيق التاجر.</p>`, go('orders', 'تابع الطلبات'))}</div>
 <div class="two">${card('المبيعات بالساعة', lineChart())}${card('من أين جاءت الطلبات', `<p class="note">آخر 7 أيام، ${num(sum(SOURCES, (s) => s[1]))} طلبًا</p>${bars(SOURCES, 'طلبًا')}`)}</div>
 ${card('المساعد الذكي', `<form class="askbar" data-form="ask"><input id="askq" aria-label="اسأل مطعمك" placeholder="اسأل: كم بعت اليوم؟" autocomplete="off"><button class="b main">اسأل</button></form>
 <p><b>اقتراح هذا الأسبوع:</b> الثلاثاء أقل من بقية الأيام بـ 35%، ولديك 83 عميلًا نشطًا وافقوا على رسائلك.</p><div class="row">${b('suggest', 'راجع الحملة المقترحة')}<span class="note">لا يُرسل شيء قبل موافقتك.</span></div>`)}`;
   },
-  orders: () => `${head('الطلبات', b('demo', 'أضف طلبًا تجريبيًا', 'ghost'))}${board()}${orderPanel()}`,
+  // Orders are received in the merchant app only; the web dashboard just follows them.
+  orders: () => `${head('الطلبات')}<p class="box">القبول والتجهيز والتسليم من تطبيق التاجر. هذه الصفحة للمتابعة والسجل.</p>
+${card('الجارية الآن', table(['الرقم', 'الحالة', 'العميل', 'الإجمالي', 'الأصناف', 'الدفع', 'المصدر', ''], S.orders.filter((o) => NEXT[o.st]).map((o) => [`<b class="code">${o.id}</b>`, tag(o.late ? 'bad' : { new: 'info', prep: 'warn', ready: 'good' }[o.st], o.late ? 'متأخر' : ST[o.st]), esc(o.name), sar(o.total), sum(o.items, (i) => i.q), o.pay, o.src, b('open', 'التفاصيل', 'ghost', o.id)])))}
+${card('سجل اليوم', table(['الرقم', 'الوقت', 'العميل', 'الإجمالي', 'الدفع', 'المصدر', 'الحالة'], [...S.orders.filter((o) => !NEXT[o.st]).map((o) => [`<b class="code">${o.id}</b>`, 'الآن', esc(o.name), sar(o.total), o.pay, o.src, tag(o.st === 'done' ? 'good' : 'bad', ST[o.st])]), ...[['A43', '20:41', 'ريما', 4400, 'مدى', 'إعادة طلب'], ['A42', '20:33', 'نورة', 5200, 'Apple Pay', 'باركود الكيس'], ['A41', '20:18', 'فهد', 2800, 'نقدًا', 'خرائط جوجل']].map(([id, at, name, total, pay, src]) => [`<b class="code">${id}</b>`, at, name, sar(total), pay, src, tag('good', 'مكتملة')])]))}${orderPanel()}`,
   menu: () => {
     const m = S.item && find(S.item);
     return `${head('المنيو', `${b('import', 'استيراد من صورة', 'ghost')}${b('newitem', 'أضف صنفًا', 'main')}`)}
