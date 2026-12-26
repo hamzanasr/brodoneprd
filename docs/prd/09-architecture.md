@@ -594,7 +594,7 @@ CREATE TABLE plans (
   price_halalas INT NOT NULL CHECK (price_halalas >= 0),  -- excl. VAT
   extra_branch_halalas INT NOT NULL DEFAULT 0,
   interval_months INT NOT NULL CHECK (interval_months IN (1,12)),
-  order_fee_halalas INT NOT NULL DEFAULT 0 CHECK (order_fee_halalas >= 0), -- excl. VAT
+  order_fee_halalas INT NOT NULL DEFAULT 100 CHECK (order_fee_halalas >= 0), -- excl. VAT, on every plan
   order_fee_cap_halalas INT,              -- per month, NULL = no cap
   duration_months INT,                    -- 6 for LAUNCH_6M, NULL = renews
   order_threshold INT,                    -- optional, unused at launch
@@ -619,7 +619,7 @@ CREATE TABLE subscriptions (
   plan_id UUID NOT NULL REFERENCES plans(id),
   status subscription_status NOT NULL,
   price_halalas INT NOT NULL,             -- locked at signup
-  order_fee_halalas INT NOT NULL DEFAULT 0, -- locked at signup
+  order_fee_halalas INT NOT NULL DEFAULT 100, -- locked at signup
   launch_ends_at TIMESTAMPTZ,
   next_plan_id UUID REFERENCES plans(id),
   next_plan_accepted_at TIMESTAMPTZ,      -- explicit consent, no auto-convert
@@ -640,13 +640,18 @@ CREATE TABLE invoices (
   original_invoice_id UUID REFERENCES invoices(id),
   number TEXT NOT NULL UNIQUE,
   icv BIGINT NOT NULL UNIQUE,             -- ZATCA invoice counter
-  kind TEXT NOT NULL CHECK (kind IN ('ORDER_FEES','SUBSCRIPTION')),
   period_start DATE NOT NULL,
   period_end DATE NOT NULL,
   order_count INT,
-  net_halalas INT NOT NULL,
+  -- one monthly invoice holds all three lines, excl. VAT
+  order_fees_halalas INT NOT NULL DEFAULT 0,
+  subscription_halalas INT NOT NULL DEFAULT 0,
+  messages_halalas INT NOT NULL DEFAULT 0,
+  net_halalas INT GENERATED ALWAYS AS
+    (order_fees_halalas + subscription_halalas + messages_halalas) STORED,
   vat_halalas INT NOT NULL,
-  total_halalas INT GENERATED ALWAYS AS (net_halalas + vat_halalas) STORED,
+  total_halalas INT GENERATED ALWAYS AS
+    (order_fees_halalas + subscription_halalas + messages_halalas + vat_halalas) STORED,
   zatca_uuid UUID NOT NULL UNIQUE,
   zatca_status TEXT NOT NULL DEFAULT 'PENDING'
     CHECK (zatca_status IN ('PENDING','CLEARED','REJECTED')),
@@ -664,7 +669,7 @@ CREATE TABLE order_fee_charges (
   order_id UUID PRIMARY KEY REFERENCES orders(id),  -- one fee per order
   subscription_id UUID NOT NULL REFERENCES subscriptions(id),
   amount_halalas INT NOT NULL CHECK (amount_halalas >= 0),
-  completed_at TIMESTAMPTZ NOT NULL,      -- decides the billing month, Asia/Riyadh
+  completed_at TIMESTAMPTZ NOT NULL,      -- decides which monthly invoice it joins
   reversed_at TIMESTAMPTZ,
   invoice_id UUID REFERENCES invoices(id),
   credit_note_id UUID REFERENCES invoices(id)
@@ -781,16 +786,14 @@ CREATE TABLE audit_log (
 
 السلال المؤقتة ورموز OTP والجلسات تُخزن في Redis بمدد انتهاء، ولا تدخل قاعدة البيانات الأساسية.
 
-**إقفال الشهر:** استعلام رسوم الشهر السابق للاشتراك `$1`، حيث `$2` أول يوم من الشهر:
+**إقفال الشهر:** يعمل في آخر يوم من الشهر الساعة 23:55. يجمع رسوم الطلبات غير المفوترة للاشتراك `$1` حتى لحظة الإقفال `$2`، فلا يضيع طلب اكتمل بعد الإقفال السابق. ثم يُضاف الاشتراك والرسائل، وتُحسب الضريبة على المجموع:
 
 ```sql
 SELECT count(*) AS order_count,
-       coalesce(sum(amount_halalas), 0) AS net_halalas,
-       round(coalesce(sum(amount_halalas), 0) * 0.15)::int AS vat_halalas
+       coalesce(sum(amount_halalas), 0) AS order_fees_halalas
 FROM order_fee_charges
 WHERE subscription_id = $1 AND invoice_id IS NULL AND reversed_at IS NULL
-  AND completed_at >= ($2::date::timestamp AT TIME ZONE 'Asia/Riyadh')
-  AND completed_at <  (($2::date + interval '1 month') AT TIME ZONE 'Asia/Riyadh');
+  AND completed_at < $2;
 ```
 
 ## 9.5 استعلام النطاق والرسوم
