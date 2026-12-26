@@ -16,14 +16,14 @@ const NAV = {
 const MORE = ['customers', 'reviews', 'reports', 'ai', 'tools', 'finance', 'settings'];
 // view -> [section, release]
 const DOC = {
-  'merchant/home': ['16.3', '1.0'], 'merchant/orders': ['16.4', '1.0'], 'merchant/menu': ['16.5', '1.0'], 'merchant/customers': ['16.6', '1.2'], 'merchant/marketing': ['16.7', '1.0 إلى 1.2'], 'merchant/reviews': ['16.10', '1.0'], 'merchant/reports': ['16.8', '1.0 و1.2'], 'merchant/ai': ['16.9', '1.2'], 'merchant/tools': ['19.2', '1.2'], 'merchant/apps': ['14.1', '1.2'], 'merchant/finance': ['16.10', '1.0'], 'merchant/settings': ['16.11', '1.0'], 'merchant/more': ['16.1', '1.0'],
+  'merchant/home': ['16.3', '1.0'], 'merchant/orders': ['16.4', '1.0'], 'merchant/menu': ['16.5', '1.0'], 'merchant/customers': ['16.6', '1.2'], 'merchant/marketing': ['16.7', '1.0 إلى 1.2'], 'merchant/reviews': ['16.10', '1.0'], 'merchant/reports': ['16.8', '1.0 و1.2'], 'merchant/ai': ['16.9', '1.2'], 'merchant/tools': ['19.2', '1.2'], 'merchant/finance': ['16.10', '1.0'], 'merchant/settings': ['16.11', '1.0'], 'merchant/more': ['16.1', '1.0'],
   'admin/queue': ['18.2', '1.0'], 'admin/pulse': ['18.3', '1.0'], 'admin/merchants': ['18.4', '1.2'], 'admin/approvals': ['18.5', '1.0 و1.2'], 'admin/money': ['18.7', '1.0'], 'admin/integrations': ['18.9', '1.2'], 'admin/aiops': ['18.10', '1.2'], 'admin/flags': ['18.11', '1.0'],
   'tablet/board': ['16.12', '1.0'], 'tablet/scan': ['19.3', '1.2'], 'tablet/stock': ['16.12', '1.0'], 'tablet/pause': ['16.12', '1.0'], 'tablet/shift': ['16.12', '1.0'],
   'customer/home': ['17.3', '1.0'], 'customer/store': ['17.4', '1.0'], 'customer/item': ['17.4', '1.0'], 'customer/cart': ['17.5', '1.0'], 'customer/pay': ['17.5', '1.0'], 'customer/track': ['17.6', '1.0'], 'customer/orders': ['17.6', '1.0'], 'customer/cards': ['17.7', '1.2'], 'customer/privacy': ['17.7', '1.0'],
 };
 const WHY = {
-  'merchant/home': 'هل كل شيء بخير؟ أرقام اليوم وما ينتظر قرارك.', 'merchant/orders': 'متابعة وسجل فقط. القبول والتجهيز من تطبيق التاجر.', 'merchant/menu': 'غيّر السعر أو أوقف صنفًا، ويرى العملاء التغيير فورًا.', 'merchant/customers': 'من يطلب دائمًا، ومن انقطع، وكم منهم يمكنك مراسلته.', 'merchant/marketing': 'أعد عملاءك بحملة أو بطاقة أختام، واعرف التكلفة قبل الإرسال.', 'merchant/reviews': 'رد على التقييمات وحل الشكاوى قبل انتهاء مهلتها.', 'merchant/reports': 'ماذا بعت، ومتى، ومن أين جاء العميل.', 'merchant/ai': 'اسأل عن مطعمك بكلامك، والجواب من أرقامك.', 'merchant/apps': 'اربط حساباتك الإعلانية لتعرف أي إعلان جلب طلبًا.', 'merchant/finance': 'كم سيصل إلى حسابك، ومتى، وما الذي خُصم.', 'merchant/settings': 'بيانات المتجر والفروع والموظفين والأجهزة.', 'merchant/more': 'بقية صفحات اللوحة.',
-  'admin/queue': 'ما ينتظر قرار فريقك، والأقرب مهلة أولًا.', 'admin/pulse': 'هل المنصة تعمل الآن؟', 'admin/merchants': 'أي مطعم يتراجع ويحتاج اتصالًا، ولماذا.', 'admin/approvals': 'لا يظهر منتج ولا حملة للعملاء قبل قرارك هنا.', 'admin/money': 'إيراد المنصة، والأسعار التي تحددها أنت.', 'admin/integrations': 'حالة ربط جوجل وميتا وسناب لكل التجار.', 'admin/aiops': 'كم تكلف أدوات الذكاء، وهل أجوبتها صحيحة.', 'admin/flags': 'شغّل ميزة لتجار محددين قبل تعميمها.',
+  'merchant/home': 'هل كل شيء بخير؟ أرقام اليوم وما ينتظر قرارك.', 'merchant/orders': 'متابعة وسجل فقط. القبول والتجهيز من تطبيق التاجر.', 'merchant/menu': 'غيّر السعر أو أوقف صنفًا، ويرى العملاء التغيير فورًا.', 'merchant/customers': 'من يطلب دائمًا، ومن انقطع، وكم منهم يمكنك مراسلته.', 'merchant/marketing': 'أعد عملاءك بحملة أو بطاقة أختام، واعرف التكلفة قبل الإرسال.', 'merchant/reviews': 'رد على التقييمات وحل الشكاوى قبل انتهاء مهلتها.', 'merchant/reports': 'ماذا بعت، ومتى، ومن أين جاء العميل.', 'merchant/ai': 'اسأل عن مطعمك بكلامك، والجواب من أرقامك.', 'merchant/finance': 'كم سيصل إلى حسابك، ومتى، وما الذي خُصم.', 'merchant/settings': 'بيانات المتجر والفروع والموظفين والأجهزة.', 'merchant/more': 'بقية صفحات اللوحة.',
+  'admin/queue': 'ما ينتظر قرار فريقك، والأقرب مهلة أولًا.', 'admin/pulse': 'هل المنصة تعمل الآن؟', 'admin/merchants': 'أي مطعم يتراجع ويحتاج اتصالًا، ولماذا.', 'admin/approvals': 'لا يظهر منتج ولا حملة للعملاء قبل قرارك هنا.', 'admin/money': 'إيراد المنصة، والأسعار التي تحددها أنت.', 'admin/integrations': 'الأدوات التي تربطها أنت وحدك، وبيانات كل المتاجر.', 'admin/aiops': 'كم تكلف أدوات الذكاء، وهل أجوبتها صحيحة.', 'admin/flags': 'شغّل ميزة لتجار محددين قبل تعميمها.',
   'merchant/tools': 'كل ما تستطيع تشغيله لمتجرك، وتكلفته، ونتيجته.',
   'tablet/scan': 'زبون الفرع يأخذ ختمًا دون أن يطلب من التطبيق.', 'tablet/board': 'الكاشير يقبل الطلب ويجهّزه ويسلّمه.', 'tablet/stock': 'أوقف صنفًا انتهى، فيختفي من الطلب فورًا.', 'tablet/pause': 'أوقف استقبال الطلبات وقت الضغط.', 'tablet/shift': 'طابق النقد قبل إغلاق الوردية.',
   'customer/home': 'يجد العميل طلبه السابق وبطاقته والمطاعم القريبة.', 'customer/store': 'منيو المطعم بأسعاره ووقت الجاهزية.', 'customer/item': 'يختار الحجم والإضافات، والسعر يتغير أمامه.', 'customer/cart': 'كل مبلغ واضح قبل الدفع.', 'customer/pay': 'الاستلام والوقت والدفع في شاشة واحدة.', 'customer/track': 'أين وصل طلبي؟', 'customer/orders': 'الطلب الجاري والطلبات السابقة.', 'customer/cards': 'كم بقي على المكافأة لدى كل مطعم.', 'customer/privacy': 'العميل يقرر من يراسله وما يُشارك.',
@@ -46,31 +46,17 @@ const SEGMENTS = [
   { id: 'branch', name: 'زبون الفرع', n: 31, ok: 19, d: 6, tip: 'يزورك ولم يطلب من التطبيق بعد. جرّب عرض أول طلب' },
 ];
 const CUSTOMERS = [
-  { name: 'نورة', seg: 'loyal', orders: 11, spent: 52400, last: 'قبل يومين', stamps: 7, ok: true, fav: 'شاورما عربي', habit: 'يطلب عادة الخميس مساءً', note: 'تفضل الخبز محمصًا' },
-  { name: 'سعد', seg: 'active', orders: 3, spent: 13900, last: 'قبل 9 أيام', stamps: 3, ok: true, fav: 'برجر لحم', habit: 'يطلب وقت الغداء', note: '' },
-  { name: 'ليان', seg: 'new', orders: 1, spent: 4000, last: 'أمس', stamps: 1, ok: false, fav: 'حمص', habit: 'طلب واحد حتى الآن', note: '' },
-  { name: 'خالد', seg: 'risk', orders: 6, spent: 28100, last: 'قبل 41 يومًا', stamps: 6, ok: true, fav: 'شاورما عربي', habit: 'كان يطلب كل أسبوع', note: '' },
-  { name: 'ريما', seg: 'lost', orders: 2, spent: 8800, last: 'قبل 95 يومًا', stamps: 0, ok: true, fav: 'سلطة فتوش', habit: 'طلبان في الظهيرة', note: '' },
+  { name: 'نورة', phone: '050 000 0001', seg: 'loyal', orders: 11, spent: 52400, last: 'قبل يومين', stamps: 7, ok: true, fav: 'شاورما عربي', habit: 'يطلب عادة الخميس مساءً', note: 'تفضل الخبز محمصًا' },
+  { name: 'سعد', phone: '050 000 0002', seg: 'active', orders: 3, spent: 13900, last: 'قبل 9 أيام', stamps: 3, ok: true, fav: 'برجر لحم', habit: 'يطلب وقت الغداء', note: '' },
+  { name: 'ليان', phone: '050 000 0003', seg: 'new', orders: 1, spent: 4000, last: 'أمس', stamps: 1, ok: false, fav: 'حمص', habit: 'طلب واحد حتى الآن', note: '' },
+  { name: 'خالد', phone: '050 000 0004', seg: 'risk', orders: 6, spent: 28100, last: 'قبل 41 يومًا', stamps: 6, ok: true, fav: 'شاورما عربي', habit: 'كان يطلب كل أسبوع', note: '' },
+  { name: 'ريما', phone: '050 000 0005', seg: 'lost', orders: 2, spent: 8800, last: 'قبل 95 يومًا', stamps: 0, ok: true, fav: 'سلطة فتوش', habit: 'طلبان في الظهيرة', note: '' },
 ];
 const AUTOS = [
   ['ترحيب', 'بعد يومين من أول طلب', 'كيف كانت تجربتك؟', 38, 6], ['نسيت سلتك', 'بعد ساعة من سلة لم تكتمل', 'تذكير دون خصم', 71, 19], ['اشتقنا لك', 'بعد 31 يومًا دون طلب', 'تذكير بصنفه المفضل', 0, 0],
   ['عرض عودة', 'بعد 61 يومًا دون طلب', 'كوبون تحدده أنت', 0, 0], ['باقي ختم', 'بقي ختم واحد منذ 7 أيام', 'باقي ختم على مكافأتك', 24, 11], ['شكر الأوفياء', 'أول مرة يصبح وفيًّا', 'رسالة شكر مع ختم إضافي', 0, 0],
 ];
-const APPS = [
-  { id: 'ga4', name: 'Google Analytics 4', cat: 'ads', line: 'الزيارات والمبيعات ومصادرها في حسابك', field: 'معرف القياس', hint: 'G-ABC1234567', re: /^G-[A-Z0-9]{8,12}$/, bad: 'المعرف الصحيح يبدأ بـ G- وبعده أحرف إنجليزية كبيرة وأرقام' },
-  { id: 'meta', name: 'Meta: فيسبوك وإنستغرام', cat: 'ads', line: 'حسّن إعلانك على الطلب الفعلي', field: 'معرف Pixel', hint: '123456789012345', re: /^\d{15,16}$/, bad: 'المعرف 15 أو 16 رقمًا' },
-  { id: 'tiktok', name: 'TikTok', cat: 'ads', line: 'اعرف أي فيديو جلب طلبات', field: 'معرف Pixel', hint: 'C4ABCDEF12GH34IJ56KL', re: /^[A-Z0-9]{20}$/, bad: 'المعرف 20 خانة من أحرف كبيرة وأرقام' },
-  { id: 'snap', name: 'Snapchat', cat: 'ads', line: 'تابع طلبات إعلانات سناب', field: 'معرف Pixel', hint: '8 خانات ثم شرطة', re: /^[0-9a-f]{8}-[0-9a-f-]{27}$/, bad: 'انسخ المعرف كاملًا من مدير إعلانات سناب', st: 'ACTIVE' },
-  { id: 'gads', name: 'Google Ads', cat: 'ads', line: 'اعرف أي إعلان جلب الطلب', st: 'TOKEN_EXPIRED' },
-  { id: 'gmaps', name: 'خرائط جوجل', cat: 'seen', line: 'زر «اطلب» في ملف مطعمك', st: 'ACTIVE' },
-  { id: 'wa', name: 'واتساب للأعمال', cat: 'msg', line: 'حملات عبر رقم Brodone' },
-  { id: 'mail', name: 'تقارير البريد', cat: 'msg', line: 'ملخص يومي أو أسبوعي أو شهري', st: 'ACTIVE' },
-  { id: 'xls', name: 'ملف المحاسب', cat: 'acc', line: 'قيد يومي للمبيعات والضريبة' },
-  { id: 'foodics', name: 'Foodics', cat: 'pos', line: 'الطلب يدخل الكاشير آليًا', soon: '2.0' },
-  { id: 'hook', name: 'Webhooks و API', cat: 'dev', line: 'للمطورين', soon: '2.0' },
-];
-const APP_CATS = [['all', 'الكل'], ['on', 'المربوطة'], ['ads', 'الإعلانات والتتبع'], ['seen', 'الظهور'], ['msg', 'الرسائل'], ['pos', 'نقاط البيع'], ['acc', 'المحاسبة'], ['dev', 'للمطورين']];
-const APP_ST = { ACTIVE: ['good', 'يعمل'], PENDING_TEST: ['warn', 'اختبر الربط'], TOKEN_EXPIRED: ['bad', 'سجّل الدخول مجددًا'], PAUSED: ['mute', 'متوقف مؤقتًا'] };
+
 const CHANNELS = [['باركود الكيس', 0, 180, 756000], ['إعلانات سناب', 300000, 120, 540000], ['اكتشاف وإعادة طلب', 0, 158, 711000], ['خرائط جوجل', 0, 30, 132000], ['إعلانات تيك توك', 90000, 12, 50400]];
 const ASK = [
   { q: 'كم بعت اليوم؟', k: ['اليوم', 'بعت', 'مبيعات'] },
@@ -91,7 +77,7 @@ const S = {
   ],
   orders: [
     { id: 'A44', name: 'سعد', seg: 'نشط', items: [{ n: 'برجر لحم', q: 2, o: 'بدون بصل', x: true }, { n: 'حمص', q: 1 }], total: 7600, src: 'إعلان سناب', pay: 'مدى', st: 'prep', late: true, wait: 'متأخر 4 دقائق' },
-    { id: 'A45', name: 'ليان', seg: 'جديد', items: [{ n: 'وجبة شاورما عربي', q: 1 }, { n: 'حمص', q: 1 }], total: 4000, src: 'خرائط جوجل', pay: 'Apple Pay', st: 'ready', car: 'كامري بيضاء · 4821', wait: 'وصل قبل دقيقتين' },
+    { id: 'A45', name: 'ليان', seg: 'جديد', items: [{ n: 'وجبة شاورما عربي', q: 1 }, { n: 'حمص', q: 1 }], total: 4000, src: 'خرائط جوجل', pay: 'Apple Pay', st: 'ready', wait: 'بانتظار الاستلام' },
     { id: 'A46', name: 'خالد', seg: 'وفيّ', items: [{ n: 'وجبة شاورما عربي', q: 3, o: 'كبير، جبن' }], total: 10800, src: 'باركود الكيس', pay: 'مدى', st: 'new', note: 'الثوم على جنب', wait: 'بقي 2:14 للقبول' },
   ],
   nextId: 47, open: null, refund: {},
@@ -101,15 +87,14 @@ const S = {
   loy: { on: true, n: 8, min: 30, max: 25, avg: 45 },
   link: { place: 0, name: '', made: null },
   ai: 'ask', chat: [], sim: { item: 3, add: 1 },
-  cat: 'all', app: null, appSt: Object.fromEntries(APPS.map((a) => [a.id, a.st])), appVal: '', appErr: '', appLog: {},
   rep: 'sales', set: 0, reply: null,
-  c: { cart: [], pick: null, benefit: true, mine: null, car: false, stamps: 7, ask: true, consent: null, view: null, pass: false, priv: { ads: false, brodone: false, merchant: true } },
+  c: { cart: [], pick: null, benefit: true, mine: null, stamps: 7, ask: true, consent: null, view: null, pass: false, priv: { use: false, ads: false, brodone: false, merchant: true } },
   tool: null, tools: { visit: true, wallet: true, boost: false, screen: false, design: true }, hideTip: [],
   boost: { day: 2, from: 15, hours: 3, where: 'الطلبات والزيارات' }, wallet: { color: 0, near: true },
   tv: { mode: 'both' }, design: { item: 1, size: 'post', look: 0, text: 'اطلب مني مباشرة بسعر الفرع', made: null },
   scan: { who: null, amt: 42, done: null }, visits: [],
   paused: null, cash: 620,
-  adm: { tab: 'products', prods: [['شاورما لحم', 'شاورما الأصيل', 'واضح'], ['بروستد حار', 'بيت البروستد', 'واضح'], ['كنافة بالجبن', 'حلويات الديرة', 'واضح'], ['برجر دجاج', 'برجر الحي', 'الصورة لا تطابق الاسم']].map((p, i) => ({ id: i, name: p[0], m: p[1], flag: p[2], pick: i < 3 })), done: 0, camp: null, taken: {}, m: null, provider: true, flags: { loyalty: 'شاورما الأصيل و4 تجار', delivery: 'متوقف' }, price: 12 },
+  adm: { tab: 'products', prods: [['شاورما لحم', 'شاورما الأصيل', 'واضح'], ['بروستد حار', 'بيت البروستد', 'واضح'], ['كنافة بالجبن', 'حلويات الديرة', 'واضح'], ['برجر دجاج', 'برجر الحي', 'الصورة لا تطابق الاسم']].map((p, i) => ({ id: i, name: p[0], m: p[1], flag: p[2], pick: i < 3 })), done: 0, camp: null, taken: {}, m: null, flags: { loyalty: 'شاورما الأصيل و4 تجار', delivery: 'متوقف' }, price: 12 },
   toast: null, tour: null,
 };
 
@@ -220,21 +205,21 @@ const ST = { new: 'جديدة', prep: 'قيد التجهيز', ready: 'جاهز�
 const NEXT = { new: ['prep', 'قبول'], prep: ['ready', 'جاهز'], ready: ['done', 'سُلّم'] };
 const orderCard = (o) => `<article class="order ${o.late ? 'late' : ''} ${o.st === 'new' ? 'fresh' : ''}">
 <button type="button" class="plain" data-act="open" data-arg="${o.id}"><span><b class="code">${o.id}</b> ${esc(o.name)} ${tag('mute', o.seg)}</span><small>${sum(o.items, (i) => i.q)} أصناف · ${sar(o.total)} · ${o.pay}</small><small>${o.src} · ${o.wait}</small></button>
-<div class="row">${o.car ? tag('info', 'بالسيارة') : ''}${o.note ? tag('warn', 'ملاحظة') : ''}${o.late ? tag('bad', 'متأخر') : ''}</div>
+<div class="row">${o.note ? tag('warn', 'ملاحظة') : ''}${o.late ? tag('bad', 'متأخر') : ''}</div>
 ${NEXT[o.st] ? b('step', NEXT[o.st][1], 'main', o.id) : ''}</article>`;
 const board = () => `<div class="board">${['new', 'prep', 'ready', 'done'].map((st) => {
   const list = S.orders.filter((o) => o.st === st);
   return `<section><h3>${ST[st]} <span>${list.length}</span></h3>${list.map(orderCard).join('') || '<p class="empty">لا يوجد</p>'}</section>`;
 }).join('')}</div>`;
+const phoneOf = (name) => CUSTOMERS.find((c) => c.name === name)?.phone ?? '';
 const orderPanel = () => {
   const o = S.orders.find((x) => x.id === S.open);
   if (!o) return '';
   const back = S.refund[o.id];
   return `<div class="veil" data-act="close"></div><section class="panel" role="dialog" aria-label="تفاصيل الطلب ${o.id}"><header><h3><b class="code">${o.id}</b> ${ST[o.st]}</h3>${b('close', 'إغلاق', 'ghost')}</header>
-${o.car ? `<p class="box">عميل بالسيارة: ${o.car}</p>` : ''}
 <ul class="lines">${o.items.map((i) => `<li><b>${i.q}×</b><span>${esc(i.n)}${i.o ? `<small class="${i.x ? 'alert' : ''}">${esc(i.o)}</small>` : ''}</span></li>`).join('')}</ul>
 ${o.note ? `<p class="box warnbox">ملاحظة: ${esc(o.note)}</p>` : ''}
-<dl><dt>الإجمالي</dt><dd>${sar(o.total)} ريال</dd><dt>الدفع</dt><dd>${o.pay}</dd><dt>المصدر</dt><dd>${o.src}</dd>${back ? `<dt>مسترد</dt><dd>${sar(back)}</dd>` : ''}</dl>
+<dl><dt>العميل</dt><dd>${esc(o.name)} <bdi dir="ltr">${phoneOf(o.name)}</bdi></dd><dt>الإجمالي</dt><dd>${sar(o.total)} ريال</dd><dt>الدفع</dt><dd>${o.pay}</dd><dt>المصدر</dt><dd>${o.src}</dd>${back ? `<dt>مسترد</dt><dd>${sar(back)}</dd>` : ''}</dl>
 <div class="row">${S.surf === 'tablet' && NEXT[o.st] ? b('step', NEXT[o.st][1], 'main', o.id) : ''}${S.surf === 'tablet' && o.st === 'new' ? b('reject', 'رفض مع سبب', 'ghost', o.id) : ''}${o.st !== 'rejected' && !back && o.items.some((i) => i.n === 'حمص') ? b('refund', 'استرد حمصًا واحدًا', 'ghost', o.id) : ''}</div>
 ${back ? '<p class="note">يعود المبلغ إلى بطاقة العميل. لا يمكن استرداد الصنف نفسه مرتين.</p>' : ''}</section>`;
 };
@@ -245,7 +230,7 @@ const M = {
     const live3 = ['new', 'prep', 'ready'].map((s) => S.orders.filter((o) => o.st === s).length);
     return `${head('اليوم حتى 21:00', '<span class="note">الجمعة · فرع العليا</span>')}
 <div class="kpis">${kpi('المبيعات', sar(t * 100), `أعلى ${pct(t, l)}% من الجمعة الماضية`, 'up')}${kpi('الطلبات', TODAY_ORDERS, `كانت ${LAST_ORDERS}`, 'up')}${kpi('متوسط الطلب', sar((t * 100) / TODAY_ORDERS), `كان ${sar((l * 100) / LAST_ORDERS)}`)}${kpi('التقييم', '4.6', 'من 212 تقييمًا')}</div>
-<div class="two">${card('يحتاج انتباهك', `<ul class="todo"><li><span>شكوى تنتهي مهلتها خلال ساعتين</span>${go('reviews', 'افتحها')}</li><li><span>«سلطة فتوش» نافدة منذ الظهر</span>${go('menu', 'راجعها')}</li><li><span>توقف ربط Google Ads</span>${go('apps', 'أصلحه')}</li></ul>`)}
+<div class="two">${card('يحتاج انتباهك', `<ul class="todo"><li><span>شكوى تنتهي مهلتها خلال ساعتين</span>${go('reviews', 'افتحها')}</li><li><span>«سلطة فتوش» نافدة منذ الظهر</span>${go('menu', 'راجعها')}</li><li><span>3 تقييمات تنتظر ردك</span>${go('reviews', 'رد عليها')}</li></ul>`)}
 ${card('الطلبات الآن', `<ul class="todo">${[['جديدة، بانتظار القبول', live3[0]], ['في المطبخ', live3[1]], ['جاهزة للاستلام', live3[2]]].map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul><p class="note">القبول والتجهيز من تطبيق التاجر.</p>`, go('orders', 'تابع الطلبات'))}</div>
 <div class="two">${card('المبيعات بالساعة', lineChart())}${card('من أين جاءت الطلبات', `<p class="note">آخر 7 أيام، ${num(sum(SOURCES, (s) => s[1]))} طلبًا</p>${bars(SOURCES, 'طلبًا')}`)}</div>
 ${card('المساعد الذكي', `<form class="askbar" data-form="ask"><input id="askq" aria-label="اسأل مطعمك" placeholder="اسأل: كم بعت اليوم؟" autocomplete="off"><button class="b main">اسأل</button></form>
@@ -265,11 +250,11 @@ ${m ? card(`تعديل: ${esc(m.name)}`, `<div class="form"><label>الاسم<in
   customers: () => {
     const c = S.cust !== null && CUSTOMERS[S.cust];
     const seg = segOf(S.seg);
-    return `${head('العملاء', b('tocamp', `أرسل حملة إلى «${seg.name}»`, 'main'))}
+    return `${head('العملاء', `${b('say', 'تصدير Excel', 'ghost', 'ينزل الملف بأسماء العملاء وأرقامهم')}${b('tocamp', `أرسل حملة إلى «${seg.name}»`, 'main')}`)}
 <div class="segs">${SEGMENTS.map((s) => `<button type="button" data-act="seg" data-arg="${s.id}" aria-pressed="${s.id === S.seg}"><span>${s.name}</span><strong>${s.n}</strong><small>يمكن مراسلة ${s.ok}</small></button>`).join('')}</div>
 <p class="note">نصيحة لشريحة «${seg.name}»: ${seg.tip}.</p>
-${card('العملاء', table(['الاسم', 'الشريحة', 'الطلبات', 'المشتريات', 'آخر طلب', 'الأختام', 'وافق على الرسائل', ''], CUSTOMERS.map((x, i) => [x.name, segOf(x.seg).name, x.orders, sar(x.spent), x.last, `${stampsOf(i)} من ${S.loy.n}`, x.ok ? 'نعم' : 'لا', b('cust', 'افتح', 'ghost', i)])))}
-${c ? card(`${c.name}، ${segOf(c.seg).name}`, `<p>${c.habit}، وصنفه المفضل ${c.fav}. متوسط طلبه ${sar(c.spent / c.orders)} ريالًا.</p><p class="note">${c.note ? `ملاحظتك: ${c.note}` : 'لا توجد ملاحظة.'} رقم الجوال لا يظهر هنا، والتواصل يتم عبر Brodone.</p>${c.ok ? b('tocamp', 'أرسل له عرضًا', 'main') : '<button class="b" disabled>أرسل له عرضًا</button><p class="note">لم يوافق على الرسائل.</p>'}`) : ''}`;
+${card('العملاء', table(['الاسم', 'الجوال', 'الشريحة', 'الطلبات', 'المشتريات', 'آخر طلب', 'الأختام', 'وافق على الرسائل', ''], CUSTOMERS.map((x, i) => [x.name, `<bdi dir="ltr">${x.phone}</bdi>`, segOf(x.seg).name, x.orders, sar(x.spent), x.last, `${stampsOf(i)} من ${S.loy.n}`, x.ok ? 'نعم' : 'لا', b('cust', 'افتح', 'ghost', i)])))}
+${c ? card(`${c.name}، ${segOf(c.seg).name}`, `<p>${c.habit}، وصنفه المفضل ${c.fav}. متوسط طلبه ${sar(c.spent / c.orders)} ريالًا.</p><p>الجوال: <bdi dir="ltr">${c.phone}</bdi></p><p class="note">${c.note ? `ملاحظتك: ${c.note}` : 'لا توجد ملاحظة.'}</p>${c.ok ? b('tocamp', 'أرسل له عرضًا', 'main') : '<button class="b" disabled>أرسل له عرضًا</button><p class="note">لم يوافق على الرسائل.</p>'}`) : ''}`;
   },
   marketing: () => `${head('التسويق')}${tabs('mtab', [['campaigns', 'الحملات'], ['autos', 'التلقائية'], ['loyalty', 'الولاء'], ['links', 'الروابط والباركود']], S.mtab)}${MK[S.mtab]()}`,
   reviews: () => `${head('التقييمات والشكاوى')}<div class="kpis">${kpi('المتوسط', '4.6', 'من 212 تقييمًا')}${kpi('بلا رد', S.reply === 'sent' ? 2 : 3, 'خلال 7 أيام')}${kpi('متوسط زمن الرد', '5 ساعات', 'كان 9 ساعات', 'up')}</div>
@@ -278,21 +263,13 @@ ${card('مواضيع التقييمات', `<ul class="todo"><li><span>«الحم
 ${card('سعد، نجمتان', `<p>«الأكل وصل بارد»</p>${S.reply === 'sent' ? '<p class="box">ردك: نعتذر منك يا سعد. راجعنا الطلب مع المطبخ وسنتابع حرارة التغليف. نتمنى أن تمنحنا فرصة أخرى.</p>' : S.reply === 'draft' ? `<label>مسودة، عدّلها قبل النشر<textarea id="reply" rows="3">نعتذر منك يا سعد. راجعنا الطلب مع المطبخ وسنتابع حرارة التغليف. نتمنى أن تمنحنا فرصة أخرى.</textarea></label><div class="row">${b('reply', 'انشر الرد', 'main', 'sent')}</div>` : b('reply', 'اكتب لي ردًا', 'main', 'draft')}`)}`,
   reports: () => `${head('التقارير', b('say', 'تصدير Excel', 'ghost', 'في التطبيق الفعلي ينزل الملف بالفلاتر نفسها'))}${tabs('rep', [['sales', 'المبيعات'], ['peak', 'ساعات الذروة'], ['items', 'الأصناف'], ['mkt', 'التسويق'], ['cust', 'عودة العملاء']], S.rep)}${R[S.rep]()}`,
   ai: () => `${head('المساعد الذكي')}${tabs('ai', [['ask', 'اسأل مطعمك'], ['menu', 'محلل المنيو'], ['alerts', 'الملخص والتنبيهات'], ['forecast', 'التوقع']], S.ai)}${A[S.ai]()}`,
-  apps: () => {
-    if (S.app) return appPage(APPS.find((a) => a.id === S.app));
-    const list = APPS.filter((a) => S.cat === 'all' || (S.cat === 'on' ? S.appSt[a.id] : a.cat === S.cat));
-    const on = Object.values(S.appSt).filter(Boolean).length;
-    const bad = Object.values(S.appSt).filter((x) => x === 'TOKEN_EXPIRED').length;
-    return `${head('الأدوات', `<span class="note">${on} مربوطة${bad ? `، وواحد يحتاج انتباهك` : ''}</span>`)}
-${toolTabs('apps')}${bad ? `<div class="box warnbox row"><span>توقف ربط Google Ads. سجّل الدخول مجددًا.</span>${b('app', 'أصلح الآن', 'main', 'gads')}</div>` : ''}
-${tabs('cat', APP_CATS, S.cat)}<div class="grid">${list.map((a) => `<article class="card app"><header>${pic(a.name)}<div><h3>${a.name}</h3>${S.appSt[a.id] ? tag(...APP_ST[S.appSt[a.id]]) : a.soon ? tag('mute', `الإصدار ${a.soon}`) : tag('mute', 'غير مربوط')}</div></header><p>${a.line}</p>${a.soon ? '<button class="b" disabled>قريبًا</button>' : b('app', S.appSt[a.id] ? 'إدارة' : 'ربط', S.appSt[a.id] ? 'ghost' : 'main', a.id)}</article>`).join('') || '<p class="empty">لا توجد تطبيقات هنا</p>'}</div><p class="note">لم تجد تطبيقك؟ ${b('say', 'اقترحه علينا', 'ghost', 'وصل اقتراحك إلى Brodone')}</p>`;
-  },
+
   tools: () => (S.tool ? toolPage(S.tool) : toolList()),
   finance: () => `${head('المالية')}<div class="kpis">${kpi('القادم إلى حسابك', '8,412.30', 'الأحد 27 ديسمبر')}${kpi('رسم Brodone هذا الشهر', '487.00', '487 طلبًا × 1.00 قبل الضريبة')}${kpi('رسائل الحملات', S.camp.sent ? sar(S.camp.sent.cost) : '0.00', 'السقف الشهري 100.00')}</div>
 ${card('التحويل القادم', table(['البند', 'المبلغ'], [['مبيعات إلكترونية', '8,640.00'], ['رسوم الدفع', '-191.70'], ['استردادات', '-36.00'], ['<b>يصل إلى حسابك</b>', '<b>8,412.30</b>']], 'narrowt'))}<p class="note">تصل قيمة الطلبات من مزود الدفع مباشرة، ولا تمر بحساب Brodone. النقد يُحصّل في الفرع.</p>
 ${card('فاتورة Brodone القادمة، 31 ديسمبر', table(['البند', 'المبلغ'], [['رسم الطلبات حتى الآن: 487 × 1.00', '487.00'], ['الاشتراك (يبدأ بعد 96 يومًا، 99.00 شهريًا)', '0.00'], ['ضريبة 15%', '73.05'], ['<b>الإجمالي حتى الآن</b>', '<b>560.05</b>']], 'narrowt'))}<p class="note">فاتورة واحدة تصدر نهاية كل شهر وتُسدد في اليوم نفسه.</p>`,
   settings: () => {
-    const list = [['صفحة المتجر', 'الشعار والغلاف واللون والرابط'], ['الفروع', 'فرعان، كلاهما جاهز'], ['الأوقات', 'أسبوعي ورمضان والأعياد'], ['الاستلام والسيارة', 'التحضير 20 دقيقة، بلا سقف'], ['التوصيل', 'الإصدار 1.1'], ['الدفع', 'مدى والبطاقات وApple Pay والنقد'], ['استقبال الطلبات', 'مهلة 3 دقائق، صوت مرتفع'], ['الأجهزة والطابعات', 'تابلت وجوالان وطابعة'], ['الموظفون', '6 موظفين'], ['المناديب', 'الإصدار 1.1'], ['الإشعارات', 'من يصله ماذا'], ['المستندات والسجل', 'كلها سارية']];
+    const list = [['صفحة المتجر', 'الشعار والغلاف واللون والرابط'], ['الفروع', 'فرعان، كلاهما جاهز'], ['الأوقات', 'أسبوعي ورمضان والأعياد'], ['الاستلام', 'التحضير 20 دقيقة، بلا سقف'], ['التوصيل', 'الإصدار 1.1'], ['الدفع', 'مدى والبطاقات وApple Pay والنقد'], ['استقبال الطلبات', 'مهلة 3 دقائق، صوت مرتفع'], ['الأجهزة والطابعات', 'تابلت وجوالان وطابعة'], ['الموظفون', '6 موظفين'], ['المناديب', 'الإصدار 2.0'], ['الإشعارات', 'من يصله ماذا'], ['المستندات والسجل', 'كلها سارية']];
     return `${head('الإعدادات')}<div class="grid">${list.map(([t, d]) => `<article class="card"><h3>${t}</h3><p class="note">${d}</p></article>`).join('')}</div>
 ${card('الموظفون: خالد، كاشير', `<ul class="todo">${['قبول الطلبات', 'إيقاف صنف', 'تعديل الأسعار', 'رؤية التقارير', 'إرسال الحملات'].map((p, i) => `<li><span>${p}</span>${sw('perm', (S.set >> i) & 1 ? i >= 2 : i < 2, p, i)}</li>`).join('')}</ul><p class="note">الآيبان والمستندات والاشتراك للمالك وحده، ولا يمكن منحها.</p>`)}`;
   },
@@ -364,7 +341,6 @@ const periodLoad = () => sum(HOUR_LOAD.slice(S.boost.from - 12, S.boost.from - 1
 const boostText = () => `${DAYS[S.boost.day]} ${HM(S.boost.from)} إلى ${HM(S.boost.from + S.boost.hours)}`;
 const stampsOf = (i) => (i === 0 ? S.c.stamps : CUSTOMERS[i].stamps);
 const dots = (n) => `<span class="stamps ink" aria-label="${n} من 8 أختام">${Array.from({ length: 8 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-const toolTabs = (cur) => `<div class="tabs" role="group">${[['tools', 'أدوات Brodone'], ['apps', 'الربط الخارجي']].map(([id, t]) => `<button type="button" data-go="${id}" aria-pressed="${id === cur}">${t}</button>`).join('')}</div>`;
 const toolCard = (id) => {
   const t = TOOL[id], on = !t.soon && isOn(id);
   const open = t.to ? b('toolto', 'إدارة', 'ghost', id) : b('tool', on ? 'إدارة' : 'شغّلها', on ? 'ghost' : 'main', id);
@@ -374,7 +350,7 @@ const TIPS = [['boost', () => `${DAYS[2]} أهدأ أيامك، وخاصة من 
 const toolList = () => {
   const tip = TIPS.find(([id]) => !isOn(id) && !S.hideTip.includes(id));
   const on = Object.keys(TOOL).filter((id) => !TOOL[id].soon && isOn(id)).length;
-  return `${head('الأدوات', `<span class="note">${on} تعمل الآن</span>`)}${toolTabs('tools')}
+  return `${head('الأدوات', `<span class="note">${on} تعمل الآن</span>`)}
 ${tip ? `<div class="box row"><span><b>الأنسب لك الآن: ${TOOL[tip[0]].name}.</b> ${tip[1]()}</span><span class="row">${b('tool', 'راجعها', 'main', tip[0])}${b('hidetip', 'إخفاء', 'ghost', tip[0])}</span></div>` : ''}
 ${GOALS.map(([goal, ids]) => `<h3 class="goal">${goal}</h3><div class="grid">${ids.map(toolCard).join('')}</div>`).join('')}`;
 };
@@ -481,18 +457,6 @@ const answer = (q) => {
   }
 };
 
-const appPage = (a) => {
-  const st = S.appSt[a.id];
-  const log = S.appLog[a.id] ?? (st === 'ACTIVE' ? [['20:52', 'شراء', 'A46', 'وصل'], ['20:41', 'إضافة للسلة', '—', 'وصل'], ['20:39', 'عرض صنف', '—', 'لم يُرسل: العميل لم يوافق']] : []);
-  const form = a.field && !st ? `<form data-form="app" class="form one"><label>${a.field}<input id="appval" dir="ltr" value="${esc(S.appVal)}" placeholder="${a.hint}" autocomplete="off"></label>${S.appErr ? `<p class="alert" role="alert">${S.appErr}</p>` : ''}<div class="row"><button class="b main">حفظ</button><button type="button" class="b ghost" data-act="appdemo">املأ مثالًا صحيحًا</button></div></form>`
-    : !st ? b('appon', 'ربط', 'main', a.id)
-    : st === 'TOKEN_EXPIRED' ? b('appon', 'سجّل الدخول مجددًا', 'main', a.id)
-    : st === 'PENDING_TEST' ? `<p>بقيت خطوة واحدة.</p>${b('apptest', 'اختبر الربط', 'main', a.id)}`
-    : `<div class="row">${b('apppause', st === 'PAUSED' ? 'استئناف' : 'إيقاف مؤقت', 'ghost', a.id)}${b('appoff', 'إلغاء الربط', 'ghost', a.id)}</div>`;
-  return `${head(a.name, b('app', 'كل التطبيقات', 'ghost'))}<div class="two">${card('الربط', `${st ? tag(...APP_ST[st]) : tag('mute', 'غير مربوط')}<p>${a.line}.</p>${form}`)}
-${card('ما البيانات التي نرسلها', a.cat === 'ads' ? '<p>رقم الطلب وقيمته وأصنافه وعملته، لمن وافق فقط.</p><p><b>لا نرسل</b> الاسم أو الجوال أو العنوان، حتى مُعمّاة.</p><p class="note">لا يمكن لصق كود حر، حمايةً لعملاء كل التجار على النطاق نفسه.</p>' : '<p>تفاصيل المتجر العامة فقط: الاسم والرابط والأوقات.</p>')}</div>
-${log.length ? card('سجل الأحداث', table(['الوقت', 'الحدث', 'الطلب', 'النتيجة'], log)) : ''}`;
-};
 
 // ---------- customer ----------
 const cartTotal = () => {
@@ -537,9 +501,9 @@ ${S.c.cart.some((l) => l.n === 'حمص') || !find(3).on ? '' : `<button type="bu
   pay: () => {
     if (!S.c.cart.length) return C.cart();
     const t = cartTotal();
-    return `${phoneHead('الدفع', 'cart')}<h3>الاستلام</h3><div class="opts"><button type="button" data-act="car" data-arg="0" aria-pressed="${!S.c.car}"><span>من داخل الفرع</span></button><button type="button" data-act="car" data-arg="1" aria-pressed="${S.c.car}"><span>من السيارة</span><span>كامري بيضاء · 4821</span></button></div>
+    return `${phoneHead('الدفع', 'cart')}<h3>الاستلام</h3><div class="opts"><button type="button" aria-pressed="true"><span>من فرع العليا</span><span>2.1 كم</span></button></div>
 <h3>الوقت</h3><div class="opts"><button type="button" aria-pressed="true"><span>في أقرب وقت</span><span>20 دقيقة</span></button></div><h3>الدفع</h3><div class="opts"><button type="button" aria-pressed="true"><span>Apple Pay</span></button></div>
-<p class="note sim">نموذج تجريبي: لا يحدث أي دفع حقيقي.</p><div class="dock">${b('payit', `ادفع ${sar(t.total)} ريال`, 'main')}</div>`;
+<p class="note">يستلم المطعم اسمك وجوالك لتنفيذ الطلب.</p><p class="note sim">نموذج تجريبي: لا يحدث أي دفع حقيقي.</p><div class="dock">${b('payit', `ادفع ${sar(t.total)} ريال`, 'main')}</div>`;
   },
   track: () => {
     const o = mine();
@@ -558,7 +522,7 @@ ${o.st === 'done' ? `<div class="stampcard"><b>${o.used ? 'استخدمت مكا
 ${S.visits.some((v) => v.who === 0) ? `<p class="box">ختم جديد من زيارتك للفرع اليوم.</p>` : ''}<div class="wbtns">${isOn('visit') ? b('cview', 'رمزي للكاشير', 'main', 'code') : ''}${isOn('wallet') ? b('cview', 'أضفها إلى محفظة الجوال', '', 'pass') : ''}</div>
 ${isOn('boost') ? `<p class="box"><b>ختمان بدل ختم:</b> ${boostText()}.</p>` : ''}<p class="note">ختم لكل طلب${isOn('visit') ? ' أو زيارة' : ''} بـ 30 ريالًا فأكثر. المكافأة صنف مجاني حتى 25 ريالًا. تنتهي الأختام بعد 180 يومًا من آخر ختم.</p><div class="stampcard"><b>برجر الحي</b><span class="stamps">${'<i class="on"></i>'.repeat(2)}${'<i></i>'.repeat(4)}</span><span>باقي 4 طلبات على برجر مجاني</span></div>`;
   },
-  privacy: () => `${phoneHead('الخصوصية')}<ul class="todo">${[['ads', 'قياس الإعلانات', 'مشاركة قيمة الطلب مع منصات الإعلان دون اسمك أو جوالك'], ['brodone', 'عروض Brodone', 'رسائل من التطبيق'], ['merchant', 'عروض المطاعم', 'المطاعم التي وافقت عليها فقط']].map(([k, t, d]) => `<li><span><b>${t}</b><small>${d}</small></span>${sw('priv', S.c.priv[k], t, k)}</li>`).join('')}</ul><p class="note">إشعارات طلبك تستمر مهما اخترت.</p>${b('say', 'تنزيل بياناتي', 'ghost', 'سيصلك ملف بياناتك')}${b('say', 'حذف الحساب', 'ghost', 'يُطلب رمز تحقق قبل الحذف')}`,
+  privacy: () => `${phoneHead('الخصوصية')}<ul class="todo">${[['use', 'تحسين التطبيق', 'كيف تستخدم التطبيق، دون اسمك أو جوالك'], ['ads', 'قياس الإعلانات', 'أي إعلان جاء بك، دون اسمك أو جوالك'], ['brodone', 'عروض Brodone', 'رسائل من التطبيق'], ['merchant', 'عروض المطاعم', 'المطاعم التي وافقت عليها فقط']].map(([k, t, d]) => `<li><span><b>${t}</b><small>${d}</small></span>${sw('priv', S.c.priv[k], t, k)}</li>`).join('')}</ul><p class="note">إشعارات طلبك تستمر مهما اخترت.</p>${b('say', 'تنزيل بياناتي', 'ghost', 'سيصلك ملف بياناتك')}${b('say', 'حذف الحساب', 'ghost', 'يُطلب رمز تحقق قبل الحذف')}`,
 };
 const stamps = () => `<span class="stamps">${Array.from({ length: 8 }, (_, i) => `<i class="${i < S.c.stamps ? 'on' : ''}"></i>`).join('')}</span><span>${S.c.stamps >= 8 ? 'مكافأتك جاهزة: صنف مجاني' : `باقي ${8 - S.c.stamps === 1 ? 'طلب واحد' : 8 - S.c.stamps === 2 ? 'طلبان' : `${8 - S.c.stamps} طلبات`} على صنف مجاني`}</span>`;
 
@@ -566,8 +530,7 @@ const stamps = () => `<span class="stamps">${Array.from({ length: 8 }, (_, i) =>
 const T = {
   board: () => {
     const fresh = S.orders.find((o) => o.st === 'new');
-    const car = S.orders.find((o) => o.car && o.st === 'ready');
-    return `${S.paused ? `<div class="box warnbox row"><b>الاستقبال متوقف ${S.paused} دقيقة</b>${b('resume', 'استأنف الآن', 'main')}</div>` : ''}${car ? `<div class="box row"><span><b class="code">${car.id}</b> ${esc(car.name)} وصل: ${car.car}</span>${b('step', 'سُلّم', 'main', car.id)}</div>` : ''}${head('الطلبات', `${tag('good', 'متصل')}${b('demo', 'أضف طلبًا تجريبيًا', 'ghost')}`)}${board()}
+    return `${S.paused ? `<div class="box warnbox row"><b>الاستقبال متوقف ${S.paused} دقيقة</b>${b('resume', 'استأنف الآن', 'main')}</div>` : ''}${head('الطلبات', `${tag('good', 'متصل')}${b('demo', 'أضف طلبًا تجريبيًا', 'ghost')}`)}${board()}
 ${fresh && !S.open ? `<div class="veil"></div><section class="newo" role="dialog" aria-label="طلب جديد ${fresh.id}"><h2>طلب جديد <b class="code">${fresh.id}</b></h2><p>${esc(fresh.name)} · ${fresh.src} · ${fresh.wait}</p><ul class="lines">${fresh.items.map((i) => `<li><b>${i.q}×</b><span>${esc(i.n)}${i.o ? `<small class="${i.x ? 'alert' : ''}">${esc(i.o)}</small>` : ''}</span></li>`).join('')}</ul>${fresh.note ? `<p class="box warnbox">ملاحظة: ${esc(fresh.note)}</p>` : ''}<div class="row">${b('step', 'قبول، جاهز خلال 20 دقيقة', 'main huge', fresh.id)}${b('reject', 'رفض', 'ghost', fresh.id)}</div></section>` : orderPanel()}`;
   },
   scan: () => {
@@ -597,7 +560,7 @@ const score = (m) => sum(m.parts, (p) => p[1]);
 const TASKS = [['c1', 'شكوى: صنف ناقص', 'بقي 35 دقيقة', 'bad'], ['p1', '4 منتجات بانتظار الموافقة', 'بقي 6 ساعات', 'warn'], ['m1', 'مستندات تاجر جديد: مشويات الخليج', 'بقي 9 ساعات', 'warn'], ['b1', 'تابلت منقطع: فرع الملقا', 'منذ 3 دقائق', 'bad']];
 const D = {
   queue: () => `${head('قائمة العمل', '<span class="note">أنجز الفريق 23 مهمة اليوم</span>')}<div class="list">${TASKS.map(([id, t, d, k]) => `<div class="item"><b class="grow">${t}</b>${tag(k, d)}${S.adm.taken[id] ? tag('info', 'معك الآن') : b('take', 'خذها', 'main', id)}</div>`).join('')}</div><p class="note">المهمة المأخوذة تُقفل على بقية الفريق، وتعود بعد 30 دقيقة دون إجراء.</p>`,
-  pulse: () => `${head('نبض المنصة')}<div class="kpis">${kpi('طلبات اليوم', '1,284', 'أعلى 9% من الجمعة الماضية', 'up')}${kpi('القبول', '95.8%', 'الهدف 95%', 'up')}${kpi('الإكمال', '92.4%', 'الهدف 92%', 'up')}${kpi('مفتوح الآن', '27 من 30', 'فرع منقطع واحد')}</div><div class="two">${card('طلبات اليوم حسب الحي', bars([['العليا', 342], ['الملقا', 281], ['النخيل', 224], ['الياسمين', 203], ['حطين', 234]], 'طلبًا'))}${card('الصحة التقنية', `<ul class="todo"><li><span>مدى</span>${tag('good', 'يعمل، 98.2%')}</li><li><span>Apple Pay</span>${tag('good', 'يعمل، 99.1%')}</li><li><span>رسائل SMS</span>${tag('warn', 'بطيئة')}</li><li><span>أحداث Meta</span>${tag('good', 'تعمل')}</li></ul>`)}</div>`,
+  pulse: () => `${head('نبض المنصة')}<div class="kpis">${kpi('طلبات اليوم', '1,284', 'أعلى 9% من الجمعة الماضية', 'up')}${kpi('القبول', '95.8%', 'الهدف 95%', 'up')}${kpi('الإكمال', '92.4%', 'الهدف 92%', 'up')}${kpi('مفتوح الآن', '27 من 30', 'فرع منقطع واحد')}</div><div class="two">${card('طلبات اليوم حسب الحي', bars([['العليا', 342], ['الملقا', 281], ['النخيل', 224], ['الياسمين', 203], ['حطين', 234]], 'طلبًا'))}${card('الصحة التقنية', `<ul class="todo"><li><span>مدى</span>${tag('good', 'يعمل، 98.2%')}</li><li><span>Apple Pay</span>${tag('good', 'يعمل، 99.1%')}</li><li><span>رسائل SMS</span>${tag('warn', 'بطيئة')}</li><li><span>الإشعارات</span>${tag('good', 'تعمل')}</li></ul>`)}</div>`,
   merchants: () => {
     const m = S.adm.m !== null && HEALTH[S.adm.m];
     return `${head('التجار')}${card('مرتبون بمن يحتاج اتصالًا أولًا', table(['التاجر', 'الصحة', 'طلبات 30 يومًا', 'قبلها', 'بقي على الاشتراك', 'السبب الأول', ''], HEALTH.map((x, i) => [x.name, `${tag(score(x) < 50 ? 'bad' : score(x) < 85 ? 'warn' : 'good', `${score(x)} من 100`)}`, x.o[0], x.o[1], `${x.left} يومًا`, x.why, b('adminm', 'افتح', 'ghost', i)])))}
@@ -610,9 +573,9 @@ ${m ? card(`${m.name}: من أين جاءت الدرجة`, `${table(['المكو
       : a.camp ? `<p class="box">${a.camp}</p>` : card('حملة من «برجر الحي»', `<div class="bubble"><b>برجر الحي</b><p>برجر يخفض الوزن! خصم 20% اليوم فقط.</p></div><p>${tag('bad', 'وعد صحي')} أُحيلت لأن النص يعد بأثر صحي.</p><div class="row">${b('camprev', 'ارفض مع السبب', 'main', 'رُفضت الحملة، ووصل السبب إلى التاجر.')}${b('camprev', 'اطلب تعديلًا', 'ghost', 'طُلب التعديل، ولم تُرسل الحملة لأي عميل.')}</div>`)}`;
   },
   money: () => `${head('المالية والأسعار')}<div class="kpis">${kpi('رسم الطلبات هذا الشهر', '4,512.00', '4,512 طلبًا مكتملًا')}${kpi('محصل', '4,120.00', '91%')}${kpi('متأخر', '392.00', '3 تجار', 'down')}</div>${card('أسعار يحددها المالك', table(['البند', 'الحالي', 'من يغيره'], [['رسم كل طلب مكتمل، دائم', '1.00 قبل الضريبة', 'المالك'], ['الاشتراك الشهري بعد 6 أشهر', '99.00 قبل الضريبة', 'المالك'], ['سعر خاص لتاجر', 'لا يوجد', 'المالك']]))}${card('سعر رسالة SMS للتاجر', `<div class="form one"><label>السعر بالهللة<input id="msgp" type="range" min="10" max="30" value="${S.adm.price}" data-msgp></label></div><p>${live('msgPrice')}</p><p class="note">الأرقام أمثلة، والتكلفة الفعلية من عقد المزود.</p>`)}`,
-  integrations: () => `${head('إدارة الربط')}${card('المزودون', `<ul class="todo"><li><span><b>Meta</b><small>11 تاجرًا · نجاح 99.3% خلال 24 ساعة</small></span>${tag('good', 'يعمل')}</li><li><span><b>Snapchat</b><small>8 تجار · نجاح ${S.adm.provider ? '98.7%' : '—'}</small></span>${tag(S.adm.provider ? 'good' : 'mute', S.adm.provider ? 'يعمل' : 'أوقفته الإدارة')}${sw('provider', S.adm.provider, 'تشغيل Snapchat لكل التجار')}</li><li><span><b>Google Ads</b><small>5 تجار · يحتاج اثنان تسجيل الدخول</small></span>${tag('warn', 'انتبه')}</li></ul><p class="note">المفاتيح السرية للتجار لا تظهر لأي موظف.</p>`)}${card('اقتراحات التجار', table(['التطبيق', 'عدد التجار'], [['Foodics', 17], ['برنامج محاسبة', 9], ['خدمة طباعة', 3]]))}`,
+  integrations: () => `${head('إدارة الربط', '<span class="note">للمالك وحده</span>')}${card('الأدوات المربوطة', `<ul class="todo"><li><span><b>فورجوالي (4jawaly)</b><small>رمز التحقق برسالة SMS أو واتساب · نجاح 98.6% خلال 24 ساعة</small></span>${tag('good', 'يعمل')}</li><li><span><b>OneSignal</b><small>إشعارات الطلب والتسويق · نجاح 99.1%</small></span>${tag('good', 'يعمل')}</li><li><span><b>Adjust</b><small>من أي إعلان أو رابط جاء العميل · نجاح 99.4%</small></span>${tag('good', 'يعمل')}</li><li><span><b>PostHog</b><small>الزيارات والتحويل وأحداث التطبيق · نجاح 99.7%</small></span>${tag('good', 'يعمل')}</li><li><span><b>OpenLoyalty</b><small>النقاط والأختام والإحالة · بقي اختبار الربط</small></span>${tag('warn', 'اختبره')}</li><li><span><b>MCP</b><small>تقارير لمساعدك الذكي حسب الدور · مسودة مالية تنتظر اعتمادك</small></span>${tag('warn', 'راجعها')}</li></ul><p class="note">لا يرى أي تاجر هذه الصفحة ولا يدخل إلى هذه الأدوات.</p>`)}<div class="two">${card('طريق العميل اليوم، كل المتاجر', bars([['زيارة متجر', 9120], ['فتح صنف', 5470], ['إضافة للسلة', 2310], ['بدء الدفع', 1560], ['طلب مقبول', 1230]], ''))}${card('مصدر الطلبات اليوم، كل المتاجر', bars([['باركود الكيس', 402], ['إعادة طلب', 331], ['اكتشاف Brodone', 246], ['إعلانات', 158], ['خرائط جوجل', 93]], 'طلبًا'))}</div>`,
   aiops: () => `${head('إدارة الذكاء')}<div class="kpis">${kpi('أسئلة هذا الشهر', '1,906', 'من 22 تاجرًا')}${kpi('«غير صحيح»', '2.1%', 'الحد 5%', 'up')}${kpi('التكلفة', '1,180 من 5,000', 'ريال، أرقام تجريبية')}${kpi('آخر اختبار قبول', '98.5%', '197 من 200', 'up')}</div>${card('الأدوات', `<ul class="todo">${['اسأل مطعمك', 'محلل المنيو', 'مساعد التسويق', 'محلل التقييمات', 'التوقع'].map((t) => `<li><span>${t}</span>${tag('good', 'تعمل')}</li>`).join('')}</ul>`)}`,
-  flags: () => `${head('الميزات')}${card('من يرى ماذا', `<ul class="todo"><li><span><b>الولاء</b><small>${S.adm.flags.loyalty}</small></span>${b('say', 'وسّع', 'ghost', 'اختر: الكل، أو مدينة، أو قائمة تجار')}</li><li><span><b>التوصيل</b><small>متوقف حتى الترخيص، ويحتاج موافقة شخصين</small></span>${tag('mute', 'متوقف')}</li><li><span><b>مشاركة رقم العميل</b><small>متوقفة حتى قرار المؤسس والمستشار</small></span>${tag('mute', 'متوقف')}</li></ul>`)}${card('أدوات التجار', table(['الأداة', 'شغّلها', 'أوقفها خلال 30 يومًا', 'الحالة'], [['ختم الزيارة', 14, 1, tag('good', 'متاحة')], ['بطاقة المحفظة', 12, 0, tag('good', 'متاحة')], ['ساعات الأختام المضاعفة', 6, 2, tag('good', 'متاحة')], ['شاشة الفرع', 5, 0, tag('info', '10 تجار تجريبيين')], ['مصمم المنشورات', 17, 0, tag('good', 'متاحة')]]) + '<p class="note">شهادة Apple Wallet سارية حتى 14 سبتمبر 2027. انتهاؤها يوقف تحديث كل البطاقات، ويصلك تنبيه قبل 60 يومًا.</p>')}`,
+  flags: () => `${head('الميزات')}${card('من يرى ماذا', `<ul class="todo"><li><span><b>الولاء</b><small>${S.adm.flags.loyalty}</small></span>${b('say', 'وسّع', 'ghost', 'اختر: الكل، أو مدينة، أو قائمة تجار')}</li><li><span><b>التوصيل</b><small>متوقف حتى الترخيص، ويحتاج موافقة شخصين</small></span>${tag('mute', 'متوقف')}</li></ul>`)}${card('أدوات التجار', table(['الأداة', 'شغّلها', 'أوقفها خلال 30 يومًا', 'الحالة'], [['ختم الزيارة', 14, 1, tag('good', 'متاحة')], ['بطاقة المحفظة', 12, 0, tag('good', 'متاحة')], ['ساعات الأختام المضاعفة', 6, 2, tag('good', 'متاحة')], ['شاشة الفرع', 5, 0, tag('info', '10 تجار تجريبيين')], ['مصمم المنشورات', 17, 0, tag('good', 'متاحة')]]) + '<p class="note">شهادة Apple Wallet سارية حتى 14 سبتمبر 2027. انتهاؤها يوقف تحديث كل البطاقات، ويصلك تنبيه قبل 60 يومًا.</p>')}`,
 };
 
 // ---------- actions ----------
@@ -622,7 +585,7 @@ const ACT = {
   open: (id) => { S.open = id; }, close: () => { S.open = null; },
   step: (id) => {
     const o = order(id);
-    o.st = NEXT[o.st][0]; o.late = false; o.wait = { prep: 'جاهز خلال 20 دقيقة', ready: o.car ? 'بانتظار العميل' : 'بانتظار الاستلام', done: 'اكتمل الآن' }[o.st];
+    o.st = NEXT[o.st][0]; o.late = false; o.wait = { prep: 'جاهز خلال 20 دقيقة', ready: 'بانتظار الاستلام', done: 'اكتمل الآن' }[o.st];
     if (o.st === 'done' && o.id === S.c.mine) {
       if (o.used) S.c.stamps = 0;
       if (o.total >= 3000 && S.c.stamps < 8) { S.c.stamps += 1; o.earned = true; }
@@ -664,11 +627,7 @@ const ACT = {
   ask: (q) => { S.chat.push({ me: true, html: esc(q) }, { html: answer(q) }); },
   gomatrix: () => { S.ai = 'menu'; openView('ai'); }, gomkt: () => { S.rep = 'mkt'; openView('reports'); },
   reply: (s) => { S.reply = s; }, say: (t) => toast(t), perm: (i) => { S.set ^= 1 << i; },
-  app: (id) => { S.app = id || null; S.appVal = ''; S.appErr = ''; },
-  appdemo: () => { const a = APPS.find((x) => x.id === S.app); S.appVal = a.re.test(a.hint) ? a.hint : 'a1b2c3d4-1111-2222-3333-444455556666'; S.appErr = ''; },
-  appon: (id) => { S.appSt[id] = 'PENDING_TEST'; }, appoff: (id) => { delete S.appSt[id]; delete S.appLog[id]; toast('حُذفت المفاتيح، وبقيت تقاريرك السابقة'); },
-  apptest: (id) => { S.appSt[id] = 'ACTIVE'; S.appLog[id] = [['21:00', 'حدث تجريبي', '—', 'وصل']]; toast('نجح الاختبار'); },
-  apppause: (id) => { S.appSt[id] = S.appSt[id] === 'PAUSED' ? 'ACTIVE' : 'PAUSED'; },
+
   // customer
   pick: (id) => { S.c.pick = { id: +id, size: null, ex: [] }; openView('item'); },
   size: (i) => { S.c.pick.size = +i; }, extra: (i) => { const e = S.c.pick.ex; const at = e.indexOf(+i); if (at < 0) e.push(+i); else e.splice(at, 1); },
@@ -676,12 +635,12 @@ const ACT = {
   quick: (id) => { const m = find(id); addLine(m.name, '', m.price); },
   again: () => { S.c.cart = []; for (const id of [1, 3]) { const m = find(id); if (m.on) addLine(m.name, m.sizes ? 'عادي' : '', m.price); else toast(`${m.name} غير متاح الآن`); } openView('cart'); },
   inc: (i) => { S.c.cart[i].q += 1; }, dec: (i) => { if (--S.c.cart[i].q < 1) S.c.cart.splice(i, 1); },
-  benefit: () => { S.c.benefit = !S.c.benefit; }, car: (v) => { S.c.car = v === '1'; }, priv: (k) => { S.c.priv[k] = !S.c.priv[k]; },
+  benefit: () => { S.c.benefit = !S.c.benefit; }, priv: (k) => { S.c.priv[k] = !S.c.priv[k]; },
   payit: () => {
     if (S.paused) return toast('المطعم أوقف الاستقبال مؤقتًا، ولم يُخصم أي مبلغ');
     const t = cartTotal();
     const id = `A${S.nextId++}`;
-    S.orders.push({ id, name: 'نورة', seg: 'وفيّ', items: S.c.cart.map((l) => ({ n: l.n, q: l.q, o: l.o })), total: t.total, src: 'باركود الكيس', pay: 'Apple Pay', st: 'new', wait: 'بقي 3:00 للقبول', car: S.c.car ? 'كامري بيضاء · 4821' : '', used: !!t.reward });
+    S.orders.push({ id, name: 'نورة', seg: 'وفيّ', items: S.c.cart.map((l) => ({ n: l.n, q: l.q, o: l.o })), total: t.total, src: 'باركود الكيس', pay: 'Apple Pay', st: 'new', wait: 'بقي 3:00 للقبول', used: !!t.reward });
     S.c.cart = []; S.c.mine = id; S.c.ask = S.c.consent === null; S.open = null;
     openView('track');
   },
@@ -710,7 +669,7 @@ const ACT = {
   take: (id) => { S.adm.taken[id] = true; }, adminm: (i) => { S.adm.m = +i; }, admtab: (t) => { S.adm.tab = t; },
   pickp: (id) => { const p = S.adm.prods.find((x) => x.id === +id); p.pick = !p.pick; },
   approve: () => { const n = S.adm.prods.filter((p) => p.pick).length; S.adm.done += n; S.adm.prods = S.adm.prods.filter((p) => !p.pick); toast(`ظهرت ${n} منتجات للعملاء`); },
-  camprev: (t) => { S.adm.camp = t; }, provider: () => { S.adm.provider = !S.adm.provider; toast('وصل إشعار لكل تاجر مربوط'); },
+  camprev: (t) => { S.adm.camp = t; },
   narrow: () => { S.narrow = !S.narrow; },
 };
 const addLine = (n, o, price) => { const same = S.c.cart.find((l) => l.n === n && l.o === o); if (same) same.q += 1; else S.c.cart.push({ n, o, price, q: 1 }); };
@@ -744,7 +703,7 @@ Object.assign(ACT, { tour: (i) => tourTo(+i), endtour: () => { S.tour = null; } 
 // ---------- render ----------
 const app = document.querySelector('#app');
 const VIEWS = { merchant: M, customer: C, tablet: T, admin: D };
-const navButton = (surf, [id, t]) => (id ? `<button type="button" data-go="${id}" ${(S.view[surf] === 'apps' ? 'tools' : S.view[surf]) === id ? 'aria-current="page"' : ''}>${t}</button>` : `<span class="ng">${t}</span>`);
+const navButton = (surf, [id, t]) => (id ? `<button type="button" data-go="${id}" ${S.view[surf] === id ? 'aria-current="page"' : ''}>${t}</button>` : `<span class="ng">${t}</span>`);
 const render = (moved) => {
   const surf = S.surf, view = S.view[surf];
   const release = DOC[`${surf}/${view}`][1];
@@ -785,7 +744,7 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   if (el.dataset.surf) { S.tour = null; location.hash = `${el.dataset.surf}/${S.view[el.dataset.surf]}`; return; }
   if (el.dataset.go) {
-    S.app = S.tool = S.c.view = null;
+    S.tool = S.c.view = null;
     if (el.dataset.go === S.view[S.surf]) render(true); else openView(el.dataset.go);
     return;
   }
@@ -819,13 +778,7 @@ document.addEventListener('submit', (e) => {
     if (!q) return;
     ACT.ask(q); S.ai = 'ask';
     if (S.view.merchant === 'ai') render(); else openView('ai');
-    return;
   }
-  const a = APPS.find((x) => x.id === S.app);
-  S.appVal = document.querySelector('#appval').value.trim();
-  S.appErr = a.re.test(S.appVal) ? '' : /^UA-/i.test(S.appVal) ? 'هذا معرف قديم. ابحث عن معرف يبدأ بـ G-' : a.bad;
-  if (!S.appErr) S.appSt[a.id] = 'PENDING_TEST';
-  render();
 });
 const tipAt = (e) => {
   const el = e.target.closest?.('[data-tip]');

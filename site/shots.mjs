@@ -14,10 +14,10 @@ mkdirSync(dir, { recursive: true });
 
 // [file, screen, clicks before the picture]
 const WIDE = [
-  ...['home', 'orders', 'menu', 'customers', 'marketing', 'reviews', 'reports', 'ai', 'tools', 'apps', 'finance', 'settings'].map((v) => [`merchant-${v}`, `merchant/${v}`]),
+  ...['home', 'orders', 'menu', 'customers', 'marketing', 'reviews', 'reports', 'ai', 'tools', 'finance', 'settings'].map((v) => [`merchant-${v}`, `merchant/${v}`]),
   ...['visit', 'wallet', 'boost', 'screen', 'design'].map((id) => [`merchant-tools-${id}`, 'merchant/tools', [`[data-act=tool][data-arg=${id}]`, ...(['boost', 'screen'].includes(id) ? ['[data-act=toolsw]'] : [])]]),
   ...['queue', 'pulse', 'merchants', 'approvals', 'money', 'integrations', 'aiops', 'flags'].map((v) => [`admin-${v}`, `admin/${v}`]),
-  ['tablet-board', 'tablet/board'], ['tablet-scan', 'tablet/scan', ['[data-act=scan]']],
+  ['tablet-board', 'tablet/board', ['.newo .main']], ['tablet-scan', 'tablet/scan', ['[data-act=scan]']],
 ];
 const HIDE = '.toast,.sim{display:none!important}';
 const FULL = `.inner{height:auto!important;min-height:0!important}.body{overflow:visible!important}.frame{width:1280px;border-radius:0!important;border:0!important}${HIDE}`;

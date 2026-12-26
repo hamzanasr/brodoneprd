@@ -86,7 +86,7 @@ erDiagram
 | `merchant_slug_redirects` | الروابط السابقة | تابع لـ `merchants` | تحويل دائم |
 | `qr_scans` | قياس الباركود | تابع للتاجر، والفرع اختياري | معرف جهاز مُعمّى |
 | `item_offers`, `item_suggestions` | العروض والإضافات المقترحة | تابعان للصنف | عرض يموله المطعم |
-| `restaurant_suggestions`, `campaigns`, `user_vehicles` | النمو والاستلام من السيارة | تابعة للعميل أو الإدارة | الاقتراح يُحسب مرة لكل عميل |
+| `restaurant_suggestions`, `campaigns` | النمو | تابعة للعميل أو الإدارة | الاقتراح يُحسب مرة لكل عميل |
 | `webhook_events` | منع التكرار | مستقل | معرف المزود فريد |
 | `audit_log`, `settings` | التدقيق والإعدادات | مستقلان | السجل إضافة فقط |
 
@@ -426,8 +426,6 @@ CREATE TABLE orders (
   branch_id UUID NOT NULL REFERENCES branches(id),
   fulfillment TEXT NOT NULL CHECK (fulfillment IN ('DELIVERY','PICKUP')),
   status order_status NOT NULL,
-  vehicle JSONB,                          -- curbside snapshot
-  customer_arrived_at TIMESTAMPTZ,
   leave_at_door BOOLEAN NOT NULL DEFAULT false,
   payment_method TEXT NOT NULL CHECK (payment_method IN ('MADA','CARD','APPLE_PAY','STC_PAY','COD')),
   payment_status payment_status NOT NULL,
@@ -514,13 +512,6 @@ CREATE TABLE campaigns (
   cost_halalas INT NOT NULL DEFAULT 0,
   target_branch_id UUID REFERENCES branches(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE user_vehicles (
-  user_id UUID PRIMARY KEY REFERENCES users(id),
-  model TEXT NOT NULL,
-  color TEXT NOT NULL,
-  plate_last4 TEXT
 );
 
 CREATE TABLE order_items (
@@ -908,12 +899,14 @@ LIMIT 1;
 | الدفع والتقسيم | Moyasar، بعد اختبار 7.3 | Tap أو HyperPay | إخفاء الوسيلة وإتاحة COD |
 | شركات التوصيل (1.1) | تُختار بعد عروض مكتوبة (20.2) | شركة ثانية لكل مطعم | `ORD-15`، ثم الاستلام من الفرع |
 | مكالمة تنبيه المطعم | مزود محلي للرسائل والمكالمات | SMS | SMS وحدها |
-| SMS و OTP | مزود محلي مثل Unifonic | مزود ثانٍ جاهز | تحويل تلقائي بعد فشل 3 رسائل متتالية |
-| واتساب | WhatsApp Business API لرموز OTP | SMS | القناة الأخرى |
-| Push | FCM و APNs | لا بديل | SMS للأحداث الحرجة |
-| Deferred Deep Link | AppsFlyer أو Branch | إعادة المسح | رسالة «امسح الرمز مجددًا» |
+| رمز التحقق SMS | فورجوالي (4jawaly) | مزود رسائل ثانٍ جاهز | تحويل تلقائي بعد فشل 3 رسائل متتالية |
+| رمز التحقق واتساب | فورجوالي (4jawaly) | SMS | القناة الأخرى |
+| الإشعارات | OneSignal، ويرسل عبر FCM و APNs | SMS للأحداث الحرجة | SMS للأحداث الحرجة |
+| الروابط ومصدر التثبيت | Adjust | إعادة المسح | رسالة «امسح الرمز مجددًا»، والمصدر «غير معروف» |
 | الفوترة الإلكترونية | مزود معتمد متوافق مع فاتورة | ربط مباشر في P2 | طابور إعادة محاولة |
-| القياس الإعلاني للتجار (1.2) | GA4 وMeta وTikTok وSnapchat من الخادم | لا بديل | طابور 24 ساعة، ولا أثر على الطلب |
+| تحليل الاستخدام | PostHog | السجل الداخلي `analytics_events` | طابور 24 ساعة، ولا أثر على الطلب |
+| محرك الولاء (1.2) | OpenLoyalty، بعد اختبار 14.2 | قواعد لدينا | يكتمل الطلب، ويُضاف الختم لاحقًا |
+| تقارير المساعد الخارجي (1.2) | خادم MCP نبنيه (14.10) | لوحة الإدارة | لوحة الإدارة تعمل كالمعتاد |
 | بطاقات المحفظة (1.2) | Apple Wallet وGoogle Wallet بحساب Brodone | بطاقة ويب | الأختام صحيحة لدينا، ويُعاد التحديث حتى 24 ساعة |
 | النموذج اللغوي (1.2) | يُختار باختبار 15.11 | مزود ثانٍ خلف الواجهة نفسها | «المساعد غير متاح»، والتقارير تعمل |
 | الأعطال والمراقبة | Sentry و Prometheus و Grafana | خدمة سحابية مكافئة | لا أثر على الطلب |
@@ -922,7 +915,7 @@ LIMIT 1;
 
 ## 9.8 جداول النمو والربط والذكاء
 
-الجداول التالية تكمل 9.4. **تُنشأ في 1.0:** `consents`, `tracking_links`, `attribution_touches`, `analytics_events` وأعمدة المصدر في `orders`. والبقية مع إصدار ميزتها.
+الجداول التالية تكمل 9.4. **تُنشأ في 1.0:** `consents`, `tracking_links`, `attribution_touches`, `analytics_events`, `platform_integrations`, `integration_deliveries` وأعمدة المصدر في `orders`. والبقية مع إصدار ميزتها.
 
 | الجدول | الغرض | قاعدة مهمة |
 |---|---|---|
@@ -931,10 +924,10 @@ LIMIT 1;
 | `attribution_touches` | لمسات المصدر | صالحة 7 أيام |
 | `analytics_events` | قاموس الأحداث `TRK-01` | مقسم شهريًا، و`analytics_event_keys` يمنع تكرار الحدث حتى لو اختلف وقته |
 | `coupons`, `coupon_redemptions` | كوبونات `MER-11` ودعوة صديق | استخدام واحد للطلب |
-| `merchant_customers` | ملف العميل لدى التاجر وشريحته | دون أي وسيلة تواصل |
+| `merchant_customers` | ملف العميل لدى التاجر وشريحته | الجوال يُقرأ من `users` ولا يُنسخ، فيختفي بحذف الحساب |
 | `loyalty_programs`, `loyalty_cards`, `loyalty_ledger` | الأختام والنقاط | الرصيد مجموع القيود، ولا يُعدّل مباشرة |
 | `marketing_campaigns`, `campaign_recipients` | الحملات ونتائجها | العميل مرة واحدة في الحملة |
-| `merchant_integrations`, `integration_deliveries` | الربط وإرسال الأحداث | المفاتيح مشفرة |
+| `platform_integrations`, `integration_deliveries` | أدوات Brodone الخارجية وإرسال الأحداث | للمالك وحده، والمفاتيح مشفرة |
 | `ad_spend_daily` | الإنفاق اليومي | سجل واحد لكل قناة ويوم |
 | `ai_interactions` | الأسئلة والتكلفة والتقييم | دون بيانات شخصية |
 | `merchant_tools` | حالة كل أداة وإعدادها لدى التاجر | سجل واحد لكل أداة |
@@ -954,7 +947,7 @@ CREATE TABLE consents (
   anonymous_id TEXT,
   merchant_id UUID REFERENCES merchants(id),
   purpose TEXT NOT NULL CHECK (purpose IN
-    ('ANALYTICS','ADS_MEASUREMENT','PLATFORM_MARKETING','MERCHANT_MARKETING','MERCHANT_CONTACT_SHARE')),
+    ('ANALYTICS','ADS_MEASUREMENT','PLATFORM_MARKETING','MERCHANT_MARKETING')),
   granted BOOLEAN NOT NULL,
   text_version TEXT NOT NULL,
   surface TEXT NOT NULL,                  -- where it was asked
@@ -1146,25 +1139,23 @@ CREATE TABLE campaign_recipients (
 );
 CREATE INDEX recipients_cap_ix ON campaign_recipients (user_id, sent_at DESC);
 
-CREATE TABLE merchant_integrations (
+CREATE TABLE platform_integrations (       -- owned by Brodone, never by a merchant
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  merchant_id UUID NOT NULL REFERENCES merchants(id),
-  provider TEXT NOT NULL CHECK (provider IN
-    ('GA4','GOOGLE_ADS','META','TIKTOK','SNAPCHAT','X','GOOGLE_BUSINESS','WHATSAPP','FOODICS','WEBHOOK')),
+  provider TEXT NOT NULL UNIQUE CHECK (provider IN
+    ('4JAWALY','ONESIGNAL','ADJUST','POSTHOG','OPENLOYALTY')),
   status TEXT NOT NULL DEFAULT 'PENDING_TEST' CHECK (status IN
-    ('PENDING_TEST','ACTIVE','ERROR','TOKEN_EXPIRED','PAUSED','BLOCKED')),
-  public_config JSONB NOT NULL,           -- pixel or measurement id
+    ('PENDING_TEST','ACTIVE','ERROR','PAUSED')),   -- no row = NOT_CONNECTED
+  public_config JSONB NOT NULL,           -- app or project id
   secret_encrypted BYTEA,
   secret_last4 TEXT CHECK (char_length(secret_last4) <= 4),
   last_event_at TIMESTAMPTZ,
   last_error TEXT,
   connected_by UUID NOT NULL REFERENCES users(id),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (merchant_id, provider)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE integration_deliveries (
-  integration_id UUID NOT NULL REFERENCES merchant_integrations(id) ON DELETE CASCADE,
+  integration_id UUID NOT NULL REFERENCES platform_integrations(id) ON DELETE CASCADE,
   event_id TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('PENDING','SENT','FAILED','DROPPED')),
   attempts SMALLINT NOT NULL DEFAULT 0,
@@ -1179,7 +1170,7 @@ CREATE TABLE ad_spend_daily (
   channel TEXT NOT NULL,
   day DATE NOT NULL,
   spend_halalas INT NOT NULL CHECK (spend_halalas >= 0),
-  origin TEXT NOT NULL CHECK (origin IN ('API','MANUAL','CSV')),
+  origin TEXT NOT NULL CHECK (origin IN ('MANUAL','CSV')),
   PRIMARY KEY (merchant_id, channel, day)
 );
 
@@ -1303,12 +1294,13 @@ CREATE TABLE designs (
 | `POST /events` | التطبيقات والموقع | دفعة أحداث حتى 50، ويُهمل المكرر |
 | `PUT /consents` | عميل وزائر | موافقة أو سحب |
 | `GET /me/loyalty` و`GET /me/offers` | عميل | بطاقاتي وعروضي |
-| `GET /merchant/customers` و`GET /merchant/customers/{id}` | تاجر | دون وسيلة تواصل |
+| `GET /merchant/customers` و`GET /merchant/customers/{id}` | تاجر | الاسم والجوال والأرقام، لعملاء متجره فقط |
+| `GET /merchant/customers/export` | المالك في المتجر | ملف Excel، ويُسجل من صدّره |
 | `PUT /merchant/loyalty` | تاجر | إنشاء البرنامج وتعديله |
 | `POST /merchant/campaigns/estimate` | تاجر | العدد والتكلفة قبل الإرسال |
 | `POST /merchant/campaigns` و`POST /merchant/campaigns/{id}/stop` | تاجر | إنشاء وإيقاف |
-| `GET /merchant/integrations` و`PUT /merchant/integrations/{provider}` | المالك | الربط |
-| `POST /merchant/integrations/{provider}/test` | المالك | حدث تجريبي |
+| `GET /admin/integrations` و`PUT /admin/integrations/{provider}` | مالك Brodone | الربط والإيقاف |
+| `POST /admin/integrations/{provider}/test` | مالك Brodone | حدث تجريبي |
 | `POST /merchant/links` | تاجر | رابط قصير وباركود |
 | `GET /merchant/reports/marketing` | تاجر | تقرير 14.7 |
 | `POST /merchant/assistant/ask` | تاجر | سؤال، والرد متدفق |
