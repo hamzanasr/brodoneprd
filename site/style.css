@@ -97,3 +97,6 @@ th,td{padding-left:12px}table{font-size:16px}
 @media print{.top,#nav,.pager{display:none}.shell{display:block}}
 .flow code{background:none;padding:0;font-size:.72em}
 @media(max-width:720px){.stack td:first-child{font-weight:700}}
+.flow li{overflow-wrap:anywhere}
+.flow[style*="5"] li{padding:16px 13px}.flow[style*="5"] strong{font-size:17px}
+section>:is(ol,ul):not([class]) li{overflow-wrap:anywhere}

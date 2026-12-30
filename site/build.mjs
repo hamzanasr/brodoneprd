@@ -128,7 +128,7 @@ const layout = (page, body) => {
 <main id="content" tabindex="-1">
 <article>${body}</article>
 ${page ? `<nav class="pager" aria-label="السابق والتالي">${step(pages[i - 1], 'السابق')}${step(pages[i + 1], 'التالي')}</nav>` : ''}
-<footer><p>الأسماء والأرقام في الشاشات أمثلة. صور الطعام من مصادر مفتوحة، وقُصّت لتناسب الشاشات: Joan Namunina و Andy Li و Jakub Kapusnak و Brian Chan و rawpixel برخصة CC0، و Vyacheslav Argenberg برخصة <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>، و TheCulinaryGeek برخصة <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener noreferrer">CC BY 2.0</a>.</p></footer>
+<footer><p>الأسماء والأرقام في الشاشات أمثلة. صور الطعام من مصادر مفتوحة، وقُصّت لتناسب الشاشات: Joan Namunina و Andy Li و Jakub Kapusnak و Brian Chan و rawpixel برخصة CC0، و Vyacheslav Argenberg برخصة <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>، و TheCulinaryGeek و Chris Brown برخصة <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener noreferrer">CC BY 2.0</a>.</p></footer>
 </main>
 </div>
 <script src="/assets/app.js" defer></script>

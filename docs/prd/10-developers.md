@@ -40,6 +40,21 @@
 3. رسم الريال يُسجل مع `PICKED_UP` في المعاملة نفسها، ومرة واحدة لكل طلب.
 4. حالات التوصيل في 1.1: `OUT_FOR_DELIVERY` ثم `ARRIVED` ثم `DELIVERED` أو `DELIVERY_FAILED`.
 
+## العروض والإعلانات
+
+<!-- flow -->
+
+1. **ينتظر الموافقة** `PENDING_REVIEW`
+2. **مجدول** `SCHEDULED`
+3. **يعمل** `ACTIVE`
+4. **انتهى** `ENDED`
+
+1. الحالات الأخرى: `REJECTED` مع سبب، و`PAUSED`. الخصم وعرض الساعة يبدآن من `SCHEDULED`.
+2. عدد عرض الساعة وعدد استخدام الكوبون يُحجزان في معاملة واحدة مع الطلب، ويعودان إذا أُلغي.
+3. الخادم يحسب الخصم الأوفر، ويحفظ سببه وقيمته على الطلب.
+4. مبلغ الإعلان يُسجل على الفاتورة عند الموافقة، والمُعاد منه بإشعار دائن.
+5. الإشعار الآلي يحمل معرّفًا فريدًا حتى لا يصل مرتين. ويُفحص قبل الإرسال: الموافقة، والحد الأسبوعي، والوقت، وهل أكمل العميل طلبه.
+
 ## الدفع
 
 1. يُحجز المبلغ عند الطلب، ويُخصم عند القبول. والوسيلة التي لا تدعم الحجز يُخصم منها ثم يُعاد عند الرفض.
@@ -59,7 +74,8 @@
 | الطلب | `orders`, `order_items`, `order_item_modifiers`, `order_status_history`, `ratings`, `complaints` |
 | المال | `transactions`, `subscriptions`, `order_fee_charges`, `invoices`, `price_overrides` |
 | المصدر | `tracking_links`, `attribution_touches`, `analytics_events` |
-| النمو 1.1 و1.2 | `coupons`, `merchant_customers`, `loyalty_programs`, `loyalty_ledger`, `campaigns`, `campaign_recipients` |
+| العروض والإشعارات | `coupons`, `coupon_redemptions`, `flash_offers`, `ad_slots`, `ads`, `ad_events`, `notification_rules`, `notifications` |
+| النمو 1.2 | `merchant_customers`, `loyalty_programs`, `loyalty_ledger`, `campaigns`, `campaign_recipients` |
 | التوصيل 1.1 | `delivery_zones`, `courier_accounts`, `courier_jobs` |
 | النظام | `platform_integrations`, `webhook_events`, `settings`, `audit_log` |
 
@@ -83,6 +99,11 @@
 | `POST /merchant/orders/{id}/transitions` | جاهز، واستُلم |
 | `PUT /merchant/branches/{id}/items/{itemId}/availability` | نفد أو متوفر |
 | `POST /merchant/heartbeat` | نبضة اتصال الجهاز كل 15 ثانية |
+| `GET /offers` | العروض القريبة، والأكثر توفيرًا أولًا |
+| `POST /merchant/offers` | خصم على صنف أو عرض ساعة، ويُنشر دون مراجعة |
+| `POST /merchant/coupons` و`POST /merchant/ads` | يبدآن بحالة `PENDING_REVIEW` |
+| `PUT /admin/ad-slots/{id}` | سعر المكان وسعته |
+| `PUT /admin/notification-rules/{id}` | تشغيل الإشعار الآلي ووقته ونصه |
 | `GET /merchant/customers` | العملاء مع أرقامهم، لمتجره فقط |
 | `POST /admin/reviews/{id}/decision` | الموافقة أو الرفض |
 | `PUT /admin/pricing` و`PUT /admin/integrations/{provider}` | للمالك فقط |
@@ -107,7 +128,9 @@
 | رسم الطلب، والاشتراك، والفرع الإضافي | 1، و99، و49 ريالًا |
 | مدة ما قبل الاشتراك | 6 أشهر |
 | إيقاف المطعم بعد تأخر السداد | 7 أيام |
-| رسائل المطعم للعميل أسبوعيًا | 2 |
+| رسائل المطعم للعميل أسبوعيًا، ومن الجميع | 2، و5 |
+| أقل خصم لعرض الساعة | 30% |
+| تذكير السلة، ومن لم يطلب، ومن انقطع | ساعة، و24 ساعة، و30 يومًا |
 
 ## الأمان والخصوصية
 
@@ -144,6 +167,10 @@
 | تاجر حاول ربط أداة خارجية | رمز 403 |
 | أُعيد مبلغ الطلب كاملًا قبل الفاتورة | لا يدخل الريال في الفاتورة |
 | زائر جديد لم يوافق على التتبع | لا يخرج أي طلب إلى PostHog أو Adjust |
+| آخر استخدام للكوبون طلبه عميلان معًا | يأخذه واحد فقط |
+| عرض ساعة ينتهي 5:00، ودفع العميل 5:01 | يرى السعر المعتاد ويوافق عليه قبل الدفع |
+| إعلان لم تتم الموافقة عليه | لا يظهر، ولا يُضاف للفاتورة |
+| أكمل العميل طلبه قبل موعد تذكير السلة | لا يصله التذكير |
 | توقفت OneSignal أو PostHog | تُقبل الطلبات كالمعتاد |
 
 النسخة القديمة المفصلة، ومنها أوامر إنشاء الجداول كاملة، [محفوظة في GitHub](https://github.com/hamzanasr/brodoneprd/tree/96138b2/docs/prd). إذا اختلفت مع هذه الصفحات، فهذه الصفحات هي الصحيحة.

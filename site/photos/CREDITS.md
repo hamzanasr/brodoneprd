@@ -9,3 +9,4 @@ Each photo was cropped and resized.
 - `burger.webp`: "Juicy beef burger food photography" by Jakub Kapusnak, CC0, via rawpixel. [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://www.rawpixel.com/image/447897/free-photo-image-burger-food-appetite)
 - `chicken.webp`: "Fried Chicken (Unsplash)" by Brian Chan tigerrulezzz, CC0, via Wikimedia Commons. [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en/), [source](https://commons.wikimedia.org/w/index.php?curid=61659983)
 - `fries.webp`: "French fries bowl", CC0, via rawpixel. [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [source](https://www.rawpixel.com/image/6019954/photo-image-public-domain-plant-food)
+- `coffee.webp`: "Cappuccino PeB" by Chris Brown, CC BY 2.0, via Wikimedia Commons. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://commons.wikimedia.org/w/index.php?curid=3846386)
