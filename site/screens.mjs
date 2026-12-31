@@ -47,6 +47,7 @@ const qr = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 33 33"><path d="
 // ---------- customer app ----------
 const nav = (on) => `<div class="nav">${[['home', 'الرئيسية'], ['bag', 'طلباتي'], ['tag', 'العروض'], ['user', 'حسابي']].map(([i, t]) => `<span class="${t === on ? 'on' : ''}">${svg(I[i])}${t}</span>`).join('')}</div>`;
 const phone = (body, foot = '') => `<div class="phone"><div class="scr">${body}</div>${foot}</div>`;
+// Delivery or pickup is chosen inside the restaurant page only.
 const modes = (on) => `<div class="modes">${['توصيل', 'استلام من الفرع'].map((t) => `<span class="${t === on ? 'on' : ''}">${t}</span>`).join('')}</div>`;
 const stars = (n) => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
 const REVIEWS = [ // name, stars, when, text, restaurant reply
@@ -55,10 +56,10 @@ const REVIEWS = [ // name, stars, when, text, restaurant reply
   ['ليان', 4, 'قبل 5 أيام', 'الطعم ممتاز، والتغليف يحتاج تحسينًا.', ''],
 ];
 const near = [
-  ['wrap', 'شاورما الأصيل', 'توصيل 8 ريالات · خلال 40 دقيقة', '4.6'],
-  ['burger', 'ركن البرجر', 'توصيل 10 ريالات · خلال 35 دقيقة', '4.4'],
-  ['chicken', 'بيت البروستد', 'توصيل مجاني · خلال 50 دقيقة', '4.5'],
-  ['coffee', 'مقهى الحي', 'توصيل 6 ريالات · خلال 30 دقيقة', '4.7'],
+  ['wrap', 'شاورما الأصيل', '1.2 كم · توصيل واستلام', '4.6'],
+  ['burger', 'ركن البرجر', '1.8 كم · توصيل واستلام', '4.4'],
+  ['chicken', 'بيت البروستد', '2.3 كم · توصيل واستلام', '4.5'],
+  ['coffee', 'مقهى الحي', '2.6 كم · استلام فقط', '4.7'],
 ];
 const DEALS = [ // photo, item, restaurant, price, discount %
   ['chicken', 'وجبة بروستد', 'بيت البروستد', 24, 25],
@@ -69,13 +70,12 @@ const cut = (v, p) => v * (1 - p / 100);
 const was = (v, p) => `<b>${sar(cut(v, p))}</b> <s>${sar(v)}</s>`;
 const tiles = (rows) => `<div class="tiles">${rows.map(([p, t, d]) => `<div>${pic(p)}<b>${t}</b><small>${d}</small></div>`).join('')}</div>`;
 const h2 = (t, more) => `<h2 class="h">${t}${more ? `<small>${more}</small>` : ''}</h2>`;
-const homeTop = `<div class="where"><div><small>التوصيل إلى</small><h1>العليا، الرياض</h1></div>${svg(I.bell, 26)}</div>
-${modes('توصيل')}
+const homeTop = `<div class="where"><div><small>موقعك</small><h1>العليا، الرياض</h1></div>${svg(I.bell, 26)}</div>
 <div class="search">${svg(I.find, 20)}ابحث عن مطعم أو صنف</div>
 <div class="live"><div class="sum"><b>طلبك A47 يُجهّز الآن</b><span>يصل 8:45</span></div><div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
 <div class="kinds">${[['fork', 'مطاعم'], ['cup', 'كافيهات'], ['cake', 'حلويات'], ['bread', 'مخابز'], ['juice', 'عصائر']].map(([i, t]) => `<div><i>${svg(I[i], 28)}</i><span>${t}</span></div>`).join('')}</div>
 <div class="ad"><img src="photos/burger.webp" alt=""><div><small>إعلان</small><b>خصم 20% على برجر لحم</b><span>ركن البرجر</span></div></div>
-${h2('مطاعم مميزة', 'إعلان')}${tiles([['chicken', 'بيت البروستد', '4.5 · 50 دقيقة'], ['coffee', 'مقهى الحي', '4.7 · 30 دقيقة']])}`;
+${h2('مطاعم مميزة', 'إعلان')}${tiles([['chicken', 'بيت البروستد', '4.5 · 2.3 كم'], ['coffee', 'مقهى الحي', '4.7 · 2.6 كم']])}`;
 const rows = (list) => list.map(([p, t, d, r]) => `<div class="row">${pic(p)}<div><b>${t}</b><small>${d}</small></div><b>${r}</b></div>`).join('');
 // Points: rewards ready to use come first, then the nearest to a reward. The account shows three, the rest have their own page.
 const POINTS = [ // restaurant, points, needed, reward
@@ -96,10 +96,10 @@ ${h2('أصناف عليها خصم', 'عرض الكل')}${tiles(DEALS.slice(0, 2
 ${h2('اطلب مرة ثانية')}<div class="row">${pic('plate')}<div><b>شاورما الأصيل</b><small>وجبة شاورما عربي، حمص</small></div><b>40.00</b></div>
 ${h2('قريب منك')}${rows(near)}`, nav('الرئيسية')).replace('"phone"', '"phone full"'),
 
-  'customer-category': phone(`<h1>مطاعم</h1>${modes('توصيل')}
+  'customer-category': phone(`<h1>مطاعم</h1>
 <div class="cats">${[['plate', 'الكل'], ['wrap', 'شاورما'], ['burger', 'برجر'], ['chicken', 'بروستد'], ['fattoush', 'سلطات']].map(([p, t], i) => `<div class="${i ? '' : 'on'}">${pic(p)}<span>${t}</span></div>`).join('')}</div>
 <div class="first"><small>إعلان</small>${rows([near[2]])}</div>
-${rows([near[0], near[1], ['fattoush', 'سلطات البستان', 'توصيل 12 ريالًا · خلال 45 دقيقة', '4.3'], ['plate', 'مطبخ أم خالد', 'توصيل 9 ريالات · خلال 55 دقيقة', 'جديد']])}`, nav('الرئيسية')),
+${rows([near[0], near[1], ['fattoush', 'سلطات البستان', '3.1 كم · توصيل فقط', '4.3'], ['plate', 'مطبخ أم خالد', '3.4 كم · توصيل واستلام', 'جديد']])}`, nav('الرئيسية')),
 
   'customer-reviews': phone(`<span class="crumb">${svg(I.back, 20)}شاورما الأصيل</span><h1>التقييمات</h1>
 <div class="score"><b>4.6</b><div>${[[5, 156], [4, 34], [3, 12], [2, 6], [1, 4]].map(([n, v]) => `<span>${n}</span><i><em style="width:${(v / 212) * 100}%"></em></i>`).join('')}</div></div><small>212 تقييمًا، كلها من طلبات مكتملة</small>
@@ -107,13 +107,14 @@ ${rows([near[0], near[1], ['fattoush', 'سلطات البستان', 'توصيل 
 ${REVIEWS.map(([a, n, w, t, r]) => `<div class="rev"><div class="sum"><b>${a}</b><small>${w}</small></div>${stars(n)}<p>${t}</p>${r ? `<p class="reply"><b>رد المطعم</b><br>${r}</p>` : ''}</div>`).join('')}`, nav('الرئيسية')),
 
   'customer-offers': phone(`<h1>العروض</h1><p class="dim">قريب من العليا، والأكثر توفيرًا أولًا</p>
-<div class="tabs"><span class="on">الكل</span><span>عرض الساعة</span><span>خصومات</span></div>
+<div class="promos"><div><b>خصم 10%</b><small>عند 12 مطعمًا</small></div><div><b>توصيل مجاني</b><small>فوق 50 ريالًا، عند 9 مطاعم</small></div></div>
 <div class="flash">${pic('wrap')}<div class="sum"><b>عرض الساعة</b><b><bdi dir="ltr">42:17</bdi></b></div><h3>شاورما دجاج</h3><p>شاورما الأصيل</p><div class="sum"><span>${was(12, 30)} ريال</span><span>بقي 14 من 40</span></div><div class="meter"><i style="width:35%"></i></div></div>
 ${DEALS.map(([p, t, r, v, d]) => `<div class="row">${pic(p)}<div><b>${t}</b><small>${r}</small><span>${was(v, d)}</span></div><b class="bad">${d}%</b></div>`).join('')}`, nav('العروض')),
 
-  'customer-store': phone(`<img class="cover" src="photos/wrap.webp" alt=""><span class="back">${svg(I.back)}</span>
+  'customer-store': phone(`<img class="cover" src="photos/wrap.webp" alt="" style="height:140px"><span class="back">${svg(I.back)}</span>
 <h1>شاورما الأصيل</h1><p>4.6 من <u>212 تقييمًا</u> · مفتوح حتى 1:00</p>
-<p class="dim">توصيل 8 ريالات خلال 40 دقيقة، أو استلام خلال 20</p><p class="dim">الأسعار نفس سعر الفرع</p>
+${modes('توصيل')}
+<div class="sum"><span>يصلك خلال 40 دقيقة</span><b>8.00 ريال</b></div><p class="promo">توصيل مجاني للطلب فوق 50 ريالًا</p>
 <div class="tabs"><span class="on">الأكثر طلبًا</span><span>شاورما</span><span>مقبلات</span><span>بطاطس</span></div>
 ${MENU.slice(0, 3).map(([p, t, v]) => `<div class="row">${pic(p)}<div><b>${t}</b><small>${sar(v)} ريال</small></div><span class="plus">+</span></div>`).join('')}`,
   '<div class="bar"><span class="btn go split"><span>السلة (2)</span><span>48.00 ريال</span></span></div>'),
@@ -126,8 +127,7 @@ ${MENU.slice(0, 3).map(([p, t, v]) => `<div class="row">${pic(p)}<div><b>${t}</b
   '<div class="bar"><span class="qty"><span>−</span>1<span>+</span></span><span class="btn go">أضف للسلة · 36.00</span></div>'),
 
   'customer-cart': phone(`<h1>راجع طلبك وادفع</h1><p class="dim">شاورما الأصيل، فرع العليا</p>
-${modes('توصيل')}
-<div class="sum" style="margin-top:8px"><span>البيت، شارع العليا العام</span><b class="bad">غيّره</b></div>
+<h2>توصيل إلى</h2><div class="sum"><span>البيت، شارع العليا العام</span><b class="bad">غيّره</b></div>
 <div class="sum brk"><span>وجبة شاورما عربي، كبير وجبن</span><b>36.00</b></div><div class="sum"><span>حمص</span><b>12.00</b></div><div class="sum"><span>توصيل المطعم</span><b>8.00</b></div>
 <div class="coupon"><span>عندك كوبون؟</span><b class="bad">أضفه</b></div>
 <h2>الدفع</h2><div class="opt on"><i></i><span>Apple Pay</span></div><div class="opt"><i></i><span>مدى أو بطاقة</span></div><div class="opt"><i></i><span>تابي، قسّمها على 4</span><span>14.00</span></div><div class="opt"><i></i><span>تمارا</span></div>
@@ -204,6 +204,7 @@ const AD = [ // name, price a day, place, grey boxes, red box (x y w h)
 ];
 const box = ([x, y, w, h], c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/>`;
 const place = ([t, v, d, grey, red], i) => `<div class="${i ? '' : 'on'}"><svg width="70" height="116" viewBox="0 0 70 116"><rect x="1" y="1" width="68" height="114" rx="9" fill="#fff" stroke="#b8afac"/>${[[34, 9, 30, 6], [6, 84, 58, 9], [6, 97, 58, 9], ...grey].map((b) => box(b, '#e8e3e1')).join('')}${box(red, '#a3201a')}</svg><span><b>${t}</b><small>${d}</small><small>${v} ريالًا في اليوم</small></span></div>`;
+const offerTabs = (on) => `<div class="tabs">${['عروضي', 'عروض Brodone (3)'].map((t) => `<span class="${t === on ? 'on' : ''}">${t.replace('Brodone', '<bdi>Brodone</bdi>')}</span>`).join('')}</div>`;
 const setup = (on, title, act, body) => dash('الإعدادات', title, act, `<div class="tabs">${['المتجر', 'الأوقات', 'التوصيل والاستلام', 'الدفع', 'الموظفون'].map((t) => `<span class="${t === on ? 'on' : 'x'}">${t}</span>`).join('')}</div>${body}`);
 const field = (t, v) => `<div class="field"><span>${t}</span><div>${v}</div></div>`;
 const pair = (...f) => `<div class="pair">${f.join('')}</div>`;
@@ -222,7 +223,7 @@ ${table([[''], ['الصنف'], ['السعر', 'n'], ['بيع هذا الشهر',
 ${table([['الاسم'], ['الجوال'], ['الطلبات', 'n'], ['المشتريات', 'n x'], ['آخر طلب', 'x'], ['النقاط', 'n x']], CUSTOMERS.map(([a, ph, o, s, l, p]) => [`<b>${a}</b>`, `<bdi dir="ltr">${ph}</bdi>`, o, sar(s), l, p]))}
 <div class="gap"><h2>نورة</h2><p>تطلب عادة مساء الخميس، وتحب وجبة شاورما عربي. ملاحظتك: تفضل الخبز محمصًا.</p><p class="acts">${btn('اتصل')}${btn('واتساب')}${btn('طلباتها')}</p></div>`),
 
-  'dash-offers': dash('العروض والكوبونات', 'العروض والكوبونات', btn('كوبون جديد') + btn('عرض جديد', 1), `${table([['العرض'], ['الخصم'], ['المدة', 'x'], ['استُخدم', 'n x'], ['الحالة']], [
+  'dash-offers': dash('العروض والكوبونات', 'العروض والكوبونات', btn('كوبون جديد') + btn('عرض جديد', 1), `${offerTabs('عروضي')}${table([['العرض'], ['الخصم'], ['المدة', 'x'], ['استُخدم', 'n x'], ['الحالة']], [
     ['<b>عرض الساعة</b><small>شاورما دجاج</small>', '30%', 'كل يوم من 4 إلى 5 مساءً', '26 من 40', '<span class="good">يعمل الآن</span>'],
     ['<b>خصم على صنف</b><small>بطاطس</small>', '25%', 'حتى 5 يناير', '38', '<span class="good">يعمل</span>'],
     ['<b>كوبون AHLAN10</b><small>أول طلب من المتجر</small>', '10 ريالات', 'حتى 31 يناير', '22 من 100', '<span class="good">يعمل</span>'],
@@ -230,6 +231,15 @@ ${table([['الاسم'], ['الجوال'], ['الطلبات', 'n'], ['المشت
   ])}
 <div class="two even gap"><div><h2>عرض ساعة جديد</h2><div class="pair"><div class="field"><span>الصنف</span><div>حمص، 12.00 ريال</div></div><div class="field"><span>الخصم، من 30% فأكثر</span><div>40%</div></div></div><div class="pair"><div class="field"><span>الوقت</span><div>من 3:00 إلى 4:00 مساءً</div></div><div class="field"><span>كم قطعة؟</span><div>30</div></div></div><div class="field"><span>الأيام</span><div>الأحد، الثلاثاء</div></div><p class="acts">${btn('انشر العرض', 1)}</p></div>
 <div><h2>هكذا يراه العميل</h2><div class="li">${pic('hummus')}<span class="g"><b>حمص</b><small>${was(12, 40)} ريال، بقي 30 من 30</small></span></div><p class="dim" style="margin-top:14px">أنت تدفع قيمة الخصم: ${sar(12 * 0.4)} ريال لكل قطعة، و${sar(12 * 0.4 * 30)} ريالًا كحد أقصى في المرة الواحدة.</p></div></div>`),
+
+  'dash-campaigns': dash('العروض والكوبونات', 'العروض والكوبونات', '', `${offerTabs('عروض Brodone (3)')}<p>عروض جاهزة من Brodone. اشترك فيما يناسبك، وحدد مدتك.</p>
+${table([['العرض'], ['متاح حتى', 'x'], ['اشترك فيه', 'n x'], ['حالتك']], [
+    ['<b>خصم 10%</b><small>على كل المنيو أو أقسام تختارها</small>', '31 يناير', '12 مطعمًا', btn('اشترك', 1)],
+    ['<b>توصيل مجاني</b><small>للطلب فوق 50 ريالًا</small>', '28 فبراير', '9 مطاعم', '<span class="good">مشترك حتى 15 يناير</span>'],
+    ['<b>خصم 15 ريالًا</b><small>لأول طلب من متجرك، فوق 60 ريالًا</small>', '31 يناير', '6 مطاعم', btn('اشترك')],
+  ])}
+<div class="two even gap"><div><h2>اشترك في خصم 10%</h2>${pair(field('من', '1 يناير'), field('إلى', '10 يناير'))}${field('على ماذا؟', 'كل المنيو')}${field('رقم ترخيص التخفيضات', '<span class="dim">من وزارة التجارة</span>')}<p class="acts">${btn('أكد الاشتراك', 1)}</p></div>
+<div><h2>كم تتحمل؟</h2><ul>${money('متوسط طلبك', 48)}${money('الخصم 10%', -4.8)}${money('<b>يدفع العميل</b>', 43.2)}</ul><p class="dim" style="margin-top:12px">أنت تدفع قيمة الخصم. تستطيع الخروج من العرض في أي وقت.</p></div></div>`),
 
   'dash-ads': dash('الإعلانات', 'الإعلانات', '', `<h2>إعلان جديد: أين يظهر؟</h2><div class="places">${AD.map(place).join('')}</div>
 <div class="two gap"><div><div class="pair"><div class="field"><span>من</span><div>4 يناير</div></div><div class="field"><span>إلى</span><div>10 يناير</div></div></div><div class="field"><span>العنوان</span><div>وجبة شاورما عربي بـ 28 ريالًا</div></div><div class="banner"><img src="photos/plate.webp" alt=""><div><small>إعلان</small><b>وجبة شاورما عربي بـ 28 ريالًا</b><span>شاورما الأصيل</span></div></div></div>
@@ -271,7 +281,7 @@ ${table([['الاسم'], ['الجوال'], ['الطلبات', 'n'], ['المشت
   ])}</div><div><h2>كيف تربط تمارا؟</h2><ol class="ol"><li>افتح حساب تاجر عند تمارا ووقّع عقدك معها.</li><li>انسخ مفتاحي الربط من حسابك هناك.</li><li>الصقهما هنا، ونجربهما لك.</li></ol>${field('المفتاح العام', '<span class="dim">الصقه هنا</span>')}${field('المفتاح السري', '<span class="dim">الصقه هنا</span>')}<p class="acts">${btn('جرّب الربط', 1)}</p></div></div>`),
 };
 
-const adm = (...a) => shell('Brodone', 'لوحة الإدارة', [['ينتظر قرارك', 8], ['المطاعم'], ['الطلبات'], ['الإعلانات'], ['الإشعارات'], ['المال والأسعار'], ['الأدوات المربوطة'], ['الإعدادات']], ['ينتظر قرارك', 'المطاعم', 'الطلبات', 'المزيد'], ...a);
+const adm = (...a) => shell('Brodone', 'لوحة الإدارة', [['ينتظر قرارك', 8], ['المطاعم'], ['الطلبات'], ['العروض'], ['الإعلانات'], ['الإشعارات'], ['المال والأسعار'], ['الأدوات المربوطة'], ['الإعدادات']], ['ينتظر قرارك', 'المطاعم', 'الطلبات', 'المزيد'], ...a);
 const fee = 4512, subs = 6, adsIn = 2360;
 const admin = {
   'admin-tasks': adm('ينتظر قرارك', '8 أمور تنتظر قرارك', '', table([['النوع'], ['التفاصيل'], ['المطعم', 'x'], ['الوقت الباقي'], ['', 'x']], [
@@ -305,6 +315,14 @@ const admin = {
     ['حلويات الديرة', 'اشتراك ديسمبر', 'مسجل', sar(99 * 1.15), '<span class="good">مدفوعة</span>'],
   ].map(([k, ...r]) => [`<b>${k}</b>`, ...r]))}
 <div class="two even gap"><div><h2>الأسعار، تغيّرها أنت وحدك</h2><ul>${money('رسم كل طلب مكتمل', 1)}${money('الاشتراك الشهري بعد 6 أشهر', 99)}${money('كل فرع إضافي شهريًا', 49)}</ul></div><div><h2>متى تصدر كل فاتورة</h2><ul>${line('الطلبات', 'آخر يوم في الشهر')}${line('الاشتراك', 'بداية كل شهر اشتراك')}${line('الإعلان', 'عند موافقتك عليه')}</ul></div></div>`),
+
+  'admin-campaigns': adm('العروض', 'العروض', btn('عرض جديد', 1), `${table([['العرض'], ['متاح للتجار', 'x'], ['اشترك فيه', 'n'], ['طلبات به', 'n x'], ['يعمل']], [
+    ['<b>خصم 10%</b><small>على كل المنيو أو أقسام</small>', 'من 20 ديسمبر إلى 31 يناير', '12 من 28', 418, sw(true)],
+    ['<b>توصيل مجاني</b><small>للطلب فوق 50 ريالًا</small>', 'من 15 ديسمبر إلى 28 فبراير', '9 من 28', 267, sw(true)],
+    ['<b>خصم 15 ريالًا</b><small>لأول طلب من المتجر، فوق 60 ريالًا</small>', 'من 25 ديسمبر إلى 31 يناير', '6 من 28', 54, sw(true)],
+  ])}
+<div class="two even gap"><div><h2>عرض جديد</h2><div class="field"><span>النوع</span><div class="pick three"><b>خصم بنسبة</b><b>خصم بمبلغ</b><b class="on">توصيل مجاني</b></div></div>${pair(field('أقل مبلغ للطلب', '50 ريالًا'), field('لمن؟', 'كل المطاعم'))}${pair(field('متاح من', '15 ديسمبر'), field('إلى', '28 فبراير'))}<p class="acts">${btn('انشره للتجار', 1)}</p></div>
+<div><h2>ماذا يحدث بعد النشر؟</h2><ol class="ol"><li>يصل إشعار لكل تاجر يناسبه العرض.</li><li>من أراد يشترك ويحدد مدته، ضمن المدة المتاحة.</li><li>يظهر العرض عند مطعمه وفي صفحة العروض.</li><li>يتوقف وحده عند نهاية مدته.</li></ol><p class="dim">التاجر يدفع قيمة العرض، ويرى التكلفة قبل الاشتراك.</p></div></div>`),
 
   'admin-ads': adm('الإعلانات', 'الإعلانات', btn('غيّر الأسعار'), `<h2>ينتظر موافقتك</h2><div class="review"><div class="banner"><img src="photos/plate.webp" alt=""><div><small>إعلان</small><b>وجبة شاورما عربي بـ 28 ريالًا</b><span>شاورما الأصيل</span></div></div><div><p><b>شاورما الأصيل</b></p><p>بنر أعلى الرئيسية، من 4 إلى 10 يناير</p><p>${sar(280)} ريالًا قبل الضريبة</p><p class="acts">${btn('وافق', 1)}${btn('ارفض مع السبب')}</p></div></div>
 <div class="two even gap"><div><h2>أماكن الإعلان وأسعارها</h2>${table([['المكان'], ['سعر اليوم', 'n'], ['المحجوز اليوم', 'n']], AD.map(([t, v], i) => [`<b>${t}</b>`, sar(v), ['1 من 3', '2 من 4', '1 من 5', '0 من 2'][i]]))}</div>

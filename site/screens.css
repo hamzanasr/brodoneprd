@@ -148,3 +148,6 @@ s{color:var(--dim);font-weight:400}
 .field div .dim{display:inline;font-size:inherit;margin:0}
 .m .places{grid-template-columns:1fr 1fr;gap:10px}.m .places>div{flex-direction:column;align-items:flex-start;padding:10px}.m .places svg{height:84px;width:51px}.m .places .on{padding:9px}
 .m .revs .li{display:block}.m .revs .acts{margin-top:8px;display:flex}
+.promos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.promos>div{padding:12px 14px;border-radius:12px;background:var(--red);color:#fff}.promos b{font-size:19px}.promos small{color:#fff;font-size:13px}
+.promo{padding:7px 12px;margin-top:4px;border-radius:8px;background:#edf5f0;color:var(--good);font-weight:700;font-size:15px}
+.field .pick.three{grid-template-columns:repeat(3,1fr)}

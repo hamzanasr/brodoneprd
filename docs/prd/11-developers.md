@@ -60,7 +60,9 @@
 3. الخادم يحسب الخصم الأوفر، ويحفظ سببه وقيمته على الطلب.
 4. فاتورة الإعلان تصدر عند الموافقة، والمُعاد منه بإشعار دائن.
 5. أنواع الإعلان في `ad_slots`: ‏`HOME_BANNER` و`HOME_FEATURED` و`CATEGORY_TOP` و`OFFERS_BANNER`. إضافة نوع جديد من لوحة الإدارة، وليس من الكود.
-6. الإشعار الآلي يحمل معرّفًا فريدًا حتى لا يصل مرتين. ويُفحص قبل الإرسال: الموافقة، والحد الأسبوعي، والوقت، وهل أكمل العميل طلبه.
+6. العرض العام في `promotions`، واشتراك التاجر في `promotion_enrollments` بتاريخ بداية ونهاية داخل مدة العرض. السعر يُحسب من الاشتراك الساري وقت الدفع، وتُحفظ نسخة منه على الطلب.
+7. أنواع العرض العام: `PERCENT` و`AMOUNT` و`FREE_DELIVERY`، ومع كل نوع `min_subtotal`.
+8. الإشعار الآلي يحمل معرّفًا فريدًا حتى لا يصل مرتين. ويُفحص قبل الإرسال: الموافقة، والحد الأسبوعي، والوقت، وهل أكمل العميل طلبه.
 
 ## الدفع بحساب كل مطعم
 
@@ -108,7 +110,7 @@
 | الطلب | `orders`, `order_items`, `order_item_modifiers`, `order_status_history`, `reviews`, `review_removal_requests`, `complaints` |
 | المال | `transactions`, `subscriptions`, `order_fee_charges`, `invoices`, `invoice_lines`, `credit_notes`, `price_overrides` |
 | المصدر | `tracking_links`, `attribution_touches`, `analytics_events` |
-| العروض والإشعارات | `coupons`, `coupon_redemptions`, `flash_offers`, `ad_slots`, `ads`, `ad_events`, `notification_rules`, `notifications` |
+| العروض والإشعارات | `promotions`, `promotion_enrollments`, `coupons`, `coupon_redemptions`, `flash_offers`, `ad_slots`, `ads`, `ad_events`, `notification_rules`, `notifications` |
 | النمو 1.2 | `merchant_customers`, `loyalty_programs`, `loyalty_ledger`, `campaigns`, `campaign_recipients` |
 | التوصيل | `delivery_settings`, `merchant_drivers`, `deliveries` |
 | النظام | `platform_integrations`, `webhook_events`, `settings`, `audit_log` |
@@ -124,7 +126,7 @@
 |---|---|
 | `POST /auth/otp` و`POST /auth/verify` | الدخول برمز الجوال |
 | `GET /categories` | التصنيفات التي فيها مطاعم قريبة |
-| `GET /branches` و`GET /branches/{slug}/menu` | المطاعم حسب التصنيف والعنوان ونوع الطلب، والمنيو |
+| `GET /branches` و`GET /branches/{slug}/menu` | المطاعم حسب التصنيف والموقع، ومع كل مطعم `fulfillment_options` لهذا العنوان، والمنيو |
 | `POST /quotes` | التحقق من السلة والعنوان، وحساب المبلغ ورسم التوصيل، ووسائل الدفع عند هذا المطعم |
 | `POST /orders` و`GET /orders/{id}` | إنشاء الطلب ومتابعته |
 | `POST /orders/{id}/cancel` | الإلغاء أو طلبه |
@@ -141,6 +143,9 @@
 | `POST /merchant/heartbeat` | نبضة اتصال الجهاز كل 15 ثانية |
 | `GET /offers` | العروض القريبة، والأكثر توفيرًا أولًا |
 | `POST /merchant/offers` | خصم على صنف أو عرض ساعة، ويُنشر دون مراجعة |
+| `POST /admin/promotions` | إنشاء عرض عام |
+| `GET /merchant/promotions` | العروض التي يستطيع الاشتراك فيها، مع التكلفة المتوقعة |
+| `PUT` و`DELETE /merchant/promotions/{id}/enrollment` | الاشتراك بمدة، والخروج |
 | `POST /merchant/coupons` و`POST /merchant/ads` | يبدآن بحالة `PENDING_REVIEW` |
 | `POST /admin/merchants` و`PUT /admin/merchants/{id}/legal-profile` | إضافة مطعم وبياناته القانونية والضريبية |
 | `PUT /admin/ad-slots/{id}` | سعر نوع الإعلان وسعته |
@@ -213,7 +218,7 @@
 | مطعم لم يربط تمارا | لا تظهر تمارا لعملائه |
 | Webhook بتوقيع مطعم آخر | يُرفض، ولا يتغير الطلب |
 | كتب السائق رمزًا خاطئًا | لا يكتمل الطلب ولا يُحسب الريال |
-| عنوان العميل خارج مسافة المطعم | لا يظهر المطعم مع «توصيل»، ويُرفض الطلب بالرمز 422 |
+| عنوان العميل خارج مسافة المطعم | يظهر المطعم، وخيار «توصيل» معطل في صفحته، ويُرفض طلب التوصيل بالرمز 422 |
 | تقييم لطلب لم يكتمل، أو من عميل آخر | رمز 403 |
 | تاجر حاول حذف تقييم | لا يوجد مسار لذلك، ويبقى التقييم ظاهرًا |
 | مهمة فواتير الشهر عملت مرتين | فاتورة طلبات واحدة لكل مطعم |
@@ -222,6 +227,10 @@
 | زائر جديد لم يوافق على التتبع | لا يخرج أي طلب إلى PostHog أو Adjust |
 | آخر استخدام للكوبون طلبه عميلان معًا | يأخذه واحد فقط |
 | عرض ساعة ينتهي 5:00، ودفع العميل 5:01 | يرى السعر المعتاد ويوافق عليه قبل الدفع |
+| تاجر اختار مدة خارج مدة العرض العام | رمز 422 مع المدة المتاحة |
+| توصيل مجاني فوق 50، والأصناف بعد الخصم 49.99 | يُحسب رسم التوصيل |
+| خرج التاجر من العرض بعد أن دفع العميل | يبقى الطلب بسعر العرض |
+| تاجر أوقف التوصيل وهو مشترك في التوصيل المجاني | لا يظهر العرض عنده |
 | إعلان لم تتم الموافقة عليه | لا يظهر، ولا يُضاف للفاتورة |
 | أكمل العميل طلبه قبل موعد تذكير السلة | لا يصله التذكير |
 | توقفت OneSignal أو PostHog | تُقبل الطلبات كالمعتاد |
