@@ -34,7 +34,11 @@ const onlyPicture = (t) => t.type === 'paragraph' && t.tokens.length === 1 && t.
 const lexer = new Marked();
 const pages = readdirSync(src).filter((f) => f.endsWith('.md')).sort().map((file, i) => {
   // The files wrap their content in <div dir="rtl"> for GitHub; the site sets the direction itself.
-  const tokens = lexer.lexer(readFileSync(join(src, file), 'utf8').replace(/^\s*<div dir="rtl">/, '').replace(/<\/div>\s*$/, ''));
+  const text = readFileSync(join(src, file), 'utf8').replace(/\r\n/g, '\n').replace(/^\s*<div dir="rtl">/, '').replace(/<\/div>\s*$/, '')
+    // Markdown joins two numbered lists that only a blank line separates. A drawn list must end at its own blank line,
+    // or the rules under it are squeezed into the drawing.
+    .replace(/(<!--\s*(?:flow|steps)\s*-->\n\n(?:\d+\. .*\n)+)/g, '$1\n<!-- -->\n');
+  const tokens = lexer.lexer(text);
   // "<!-- flow -->" or "<!-- steps -->" before a numbered list draws the list as a diagram.
   let look;
   for (const t of tokens) {
